@@ -4,6 +4,7 @@
 
 <!-- coolcode:guide -->
 Choose the country applying from and one of four IRCC country-based programs. The first result shows the latest retained value and IRCC source edition. Open the country comparison to see all four application types together, with dated changes from a prior edition around four weeks earlier. Review earlier observations with source links, download the selected history as CSV, or subscribe to its RSS change feed. A point is an observed estimate, never an individual completion date.
+For permanent residence invitation rounds, the main page and country directory link to Draw Ledger’s national draw and cut-off score history.
 <!-- /coolcode:guide -->
 
 ## Sources and coverage

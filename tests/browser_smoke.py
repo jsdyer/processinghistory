@@ -31,6 +31,7 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                assert page.get_by_role("link", name="Find Express Entry cut-off scores and invitation counts").get_attribute("href") == "https://coolcode.ca/drawledger/rounds/"
                 page.locator("#records tr:nth-child(10)").wait_for()
                 page.locator("#country").select_option("US")
                 page.locator("#program").select_option("work")

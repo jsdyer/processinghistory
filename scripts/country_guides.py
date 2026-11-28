@@ -166,7 +166,10 @@ def directory(stage, tool, profiles, checked):
     body = (f'<h1>{title}</h1><p class="lead">{escape(description)}</p>'
             f'<p>{len(listed)} countries and territories have at least two application types with a published duration '
             f'in the latest capture. Source checked {escape(checked[:10])} UTC. For other locations or a single series, '
-            f'{link("../", "search the full IRCC history archive")}.</p><nav aria-label="Jump to a letter">{jumps}</nav>'
+            f'{link("../", "search the full IRCC history archive")}.</p>'
+            '<p>For Express Entry invitations to apply for permanent residence, '
+            + link('https://coolcode.ca/drawledger/rounds/', 'look up invitation totals and cut-off scores by draw')
+            + f'. These rounds are Canada-wide.</p><nav aria-label="Jump to a letter">{jumps}</nav>'
             + ''.join(sections))
     page(stage, tool, 'records/', title, description, body)
     if tool['source'].rstrip('/') != 'https://github.com/jsdyer/' + tool['id'] or tool['id'] == 'coolcode-tool-template':
