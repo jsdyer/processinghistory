@@ -7,6 +7,8 @@ Choose the country applying from and one of four IRCC country-based programs. Th
 For permanent residence invitation rounds, the main page and country directory link to Draw Ledger’s national draw and cut-off score history.
 <!-- /coolcode:guide -->
 
+Country labels display punctuation supplied as HTML entities in the IRCC feed. Source captures and country codes stay unchanged.
+
 ## Sources and coverage
 
 IRCC's [processing-time form](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html) loads the [official country estimate feed](https://www.canada.ca/content/dam/ircc/documents/json/data-ptime-en.json) and separate files for other services. The archive here covers the four temporary resident country series from the first file. Source edition dates are preserved per program. Collection dates, source hashes, and provenance accompany every observation. A missing source date, absent series and the publisher's own unavailable status are distinct. The trend displays observed points with gaps. Historical weeks are converted to days only for the chart.

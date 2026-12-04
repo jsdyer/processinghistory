@@ -2,7 +2,7 @@ from collections import defaultdict
 import csv
 from datetime import datetime
 from email.utils import format_datetime
-from html import escape
+from html import escape, unescape
 import json
 from pathlib import Path
 from urllib.parse import urlencode
@@ -40,7 +40,8 @@ def export_series(stage,tool,program,code,name,rows):
 def render_views(stage,template,tool):
     raw=stage/'data';index=read_json(raw/'index.json',None)
     if not index:raise ValueError('No verified processing-time captures')
-    countries=read_json(raw/'countries.json',{})
+    # IRCC includes HTML entities in some labels. Decode once before escaping for each output.
+    countries={code:unescape(name) for code,name in read_json(raw/'countries.json',{}).items()}
     snapshots=[]
     for path in sorted((raw/'history').glob('*.json')):snapshots.extend(read_json(path,[]))
     snapshots.sort(key=lambda s:s['observedAt'])
