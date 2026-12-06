@@ -1,0 +1,5 @@
+body{background:#fcf8ef;color:#392b23}body>header{padding-block:.8rem;border-bottom:3px solid #bd702c}
+main{padding-top:1rem}h1#heading{font-size:clamp(1.9rem,4vw,2.9rem);margin:.45rem 0}
+#lead{font-size:1rem;margin:.55rem 0;max-width:70ch}
+main nav{gap:.4rem .8rem;margin:.65rem 0}
+@media(max-width:38rem){body>header{gap:.45rem}main{padding-top:.65rem}}

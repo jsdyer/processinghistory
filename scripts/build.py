@@ -79,6 +79,16 @@ def build(root=ROOT):
             raise ValueError("Unresolved template placeholder in web/index.html")
         render_views(stage, page, tool)
         (stage / ".nojekyll").touch()
+        # Apply the project mark after generating nested directories and reports.
+        for document in stage.rglob("*.html"):
+            html = document.read_text(encoding="utf-8")
+            prefix = "../" * len(document.parent.relative_to(stage).parts) or "./"
+            html = re.sub(r'<link\b[^>]*\brel=["\']icon["\'][^>]*>', "", html, flags=re.I)
+            links = (f'<link rel="icon" type="image/svg+xml" href="{prefix}tool-mark.svg">'
+                     f'<link rel="stylesheet" href="{prefix}identity.css">')
+            if document == stage / "index.html":
+                links += '<link rel="stylesheet" href="./landing.css">'
+            document.write_text(html.replace("</head>", links + "</head>", 1), encoding="utf-8")
         if output.exists():
             shutil.rmtree(output)
         shutil.copytree(stage, output)
