@@ -108,6 +108,8 @@ def program_card(program, code, rows, timeline):
         body.append('<details><summary>Published editions and evidence</summary><div class="scroll"><table>'
                     '<thead><tr><th>IRCC edition</th><th>Published value</th><th>Evidence</th></tr></thead>'
                     f'<tbody>{entries}</tbody></table></div></details>')
+    if program == 'work':
+        body.append('<p>'+link('../../employer-fees/#'+code, 'Compare LMIA, employer compliance and group permit fees')+'</p>')
     url = '../../?' + urlencode({'program': program, 'country': code})
     body.append(f'<nav>{link(url, "Explore the full " + SHORT[program].lower() + " timeline")} '
                 f'{link("../../series/" + program + "/" + code + ".csv", "Download observations (CSV)")}</nav></section>')
@@ -148,7 +150,7 @@ def build_country(stage, tool, code, name, histories, checked):
     return {'code': code, 'name': name, 'path': path, 'active': active}
 
 
-def directory(stage, tool, profiles, checked):
+def directory(stage, tool, profiles, checked, extra_paths=()):
     listed = sorted((p for p in profiles if p['active'] >= 2), key=lambda p: p['name'].casefold())
     if not listed:
         raise ValueError('No comparable published country estimates')
@@ -176,6 +178,6 @@ def directory(stage, tool, profiles, checked):
         return
     ns = 'http://www.sitemaps.org/schemas/sitemap/0.9'
     urlset = ET.Element('urlset', xmlns=ns)
-    for path in ['records/', *(p['path'] for p in listed)]:
+    for path in ['records/', *extra_paths, *(p['path'] for p in listed)]:
         ET.SubElement(ET.SubElement(urlset, 'url'), 'loc').text = 'https://coolcode.ca' + tool['url'] + path
     ET.ElementTree(urlset).write(stage / 'sitemap.xml', encoding='utf-8', xml_declaration=True)

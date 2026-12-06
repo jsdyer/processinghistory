@@ -8,7 +8,8 @@ from pathlib import Path
 from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
 from search_metadata import add_search_metadata
-from country_guides import build_country, directory
+import employer_fees
+from country_guides import build_country, directory, page
 from collect import OFFICIAL,PROGRAMS,read_json,write_json
 
 def option(k,v,selected):
@@ -77,7 +78,9 @@ def render_views(stage,template,tool):
         profile = build_country(stage, tool, code, countries.get(code, code), country_rows, index['checkedAt'])
         if profile:
             profiles.append(profile)
-    directory(stage, tool, profiles, index['checkedAt'])
+    page(stage, tool, employer_fees.PATH, employer_fees.TITLE, employer_fees.DESCRIPTION,
+         employer_fees.body(stage, {code:countries.get(code,code) for code in used}))
+    directory(stage, tool, profiles, index['checkedAt'], [employer_fees.PATH])
     profile_codes = {p['code'] for p in profiles}
     for slug,e in [('',examples[0]),*[(e['slug'],e) for e in examples]]:
         base='../' if slug else './';folder=stage/slug;folder.mkdir(exist_ok=True)

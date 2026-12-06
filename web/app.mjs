@@ -4,6 +4,7 @@ async function read(path){const r=await fetch(new URL(path,base));if(!r.ok)throw
 const profileCodes = new Set($('main').dataset.countryProfiles.split(' '));
 $('all-profiles').href = new URL('records/', base);
 function showCountryProfile(country) {
+  $('fees').href = new URL('employer-fees/#'+country,base);
   const a = $('country-profile');
   a.hidden = !profileCodes.has(country);
   if (!a.hidden) {

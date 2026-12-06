@@ -1,2 +1,25 @@
 *{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f5f6ef;color:#172c32;font:1rem/1.5 system-ui,sans-serif}header,main,footer{width:min(100% - 2rem,68rem);margin:auto}header,footer{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;padding:1.1rem 0;border-bottom:1px solid #b7c7c2}footer{border-top:1px solid #b7c7c2;border-bottom:0}main{padding:1.5rem 0 3rem}h1{font-size:clamp(2rem,5.5vw,3.85rem);line-height:1.03;letter-spacing:-.055em;max-width:23ch;margin:.6rem 0 1rem}h2{line-height:1.15;letter-spacing:-.035em}h3{margin:.25rem 0}.lead{font-size:1.15rem;max-width:64ch}.surface,fieldset,details{border:1px solid #a3b6b0;border-radius:.45rem;background:#fff;padding:1rem;margin:1rem 0;min-width:0}.result{background:#113d43;color:white;padding:1.15rem 1.4rem;border-radius:.45rem}.result h2{font-size:clamp(1.7rem,4vw,2.65rem);margin:.1rem 0 .45rem}.result a{color:inherit}.result p{margin:.2rem 0}a{color:#17574f;text-underline-offset:.22em}input,select,button{font:inherit;padding:.55rem;border:1px solid #78928a;border-radius:.3rem;max-width:100%}input,select{width:100%;background:white;color:#172c32}button,.button{background:#125f55;color:white;cursor:pointer;font-weight:650;min-height:42px}input[type=number]{font-variant-numeric:tabular-nums}label{display:block;margin:.4rem 0 .2rem;font-weight:620}summary{cursor:pointer;font-weight:680}legend{font-weight:750;font-size:1.15rem;background:#f5f6ef;padding:0 .5rem}nav{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin:1rem 0}nav a{padding:.2rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1.25rem}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:.4rem .3rem;border-bottom:1px solid #cbd5cf;text-align:left}td a{overflow-wrap:anywhere}caption{text-align:left;font-weight:bold;margin:.4rem 0}.muted,small{color:#405b59}.scroll{overflow:auto}.skip{position:absolute;top:-10rem}.skip:focus{top:.25rem;background:white}:focus-visible{outline:3px solid #cd6200;outline-offset:2px}[hidden]{display:none!important}@media(max-width:42rem){.grid{grid-template-columns:1fr}.surface,fieldset,details{padding:.8rem}td,th{font-size:.9rem}}
 .profile-summary{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem}.profile-summary li{display:grid;align-content:start;gap:.3rem;border-left:3px solid #27685e;padding:.65rem .85rem;background:#fff}.profile-estimate,.profile-summary strong{font-variant-numeric:tabular-nums;font-size:1.25rem}.country-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.6rem 1.25rem;padding-left:1.4rem}.surface details{overflow-wrap:anywhere}
+
+/* Separate employer and applicant costs. */
+.fee-tag{font-weight:700;color:#245852}
+.fee-lab{font-variant-numeric:tabular-nums}
+.fee-controls,.fee-controls [role=group]{display:flex;flex-wrap:wrap;gap:.4rem}
+.fee-controls input{width:9rem}
+.fee-controls button{background:white;color:#104843;min-width:44px}
+.fee-controls button[aria-pressed=true]{background:#114c49;color:white}
+.fee-controls button[aria-pressed=true]::before{content:"✓ "}
+#fee-rows{display:grid;gap:.95rem}
+#fee-rows>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem}
+#fee-rows b{font-size:1.2rem;color:#113d43}
+#fee-rows span{width:100%;height:.8rem;border-radius:.2rem;background:#e2ebe7;overflow:hidden}
+#fee-rows i{display:block;height:100%;background:#125f55}
+#fee-rows>div:nth-child(2) i{background:#906122}
+#fee-rows>div:nth-child(3) i{background:#68498b}
+#fee-rows small{font-size:.92rem;color:#344d4a}
+#group-case{border-top:1px solid #acc0b8;margin-top:1.5rem}
+#group-case label{display:flex;gap:.7rem;align-items:center;min-height:44px;cursor:pointer}
+#group-case input{width:1.25rem;height:1.25rem;flex:none;accent-color:#125f55}
+#receipt{margin-top:.7rem;overflow-wrap:anywhere}
+#receipt strong{display:block;font-size:1.35rem;color:#b9f6d8;margin-top:.65rem}
+#origin{margin:.3rem 0;width:min(100%,23rem)}

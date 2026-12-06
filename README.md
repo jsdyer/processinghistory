@@ -5,6 +5,7 @@
 <!-- coolcode:guide -->
 Choose the country applying from and one of four IRCC country-based programs. The first result shows the latest retained value and IRCC source edition. Open the country comparison to see all four application types together, with dated changes from a prior edition around four weeks earlier. Review earlier observations with source links, download the selected history as CSV, or subscribe to its RSS change feed. A point is an observed estimate, never an individual completion date.
 For permanent residence invitation rounds, the main page and country directory link to Draw Ledger’s national draw and cut-off score history.
+Compare fees for temporary hiring. Change the number of musicians in a touring group and see why submitting offers together affects the employer while filing applications together affects the performers.
 <!-- /coolcode:guide -->
 
 Country labels display punctuation supplied as HTML entities in the IRCC feed. Source captures and country codes stay unchanged.
@@ -20,6 +21,10 @@ Older observations come from two sources: original files from the [Wayback CDX](
 The [country directory](https://coolcode.ca/processinghistory/records/) is rebuilt from the same validated history as the interactive timelines. A country qualifies after two programs each have numbered estimates in at least two dated editions. The result sitemap and directory feature countries with at least two numbered estimates in the latest capture. A later gap retains the country page at its stable country-code URL. The comparison window is 28–42 days before the latest IRCC edition. Missing estimates and observations stay visible. The [India comparison](https://coolcode.ca/processinghistory/records/in/) links to each program’s complete evidence table, chart and CSV.
 
 ## Expand or customize
+
+[Employer fee examples](https://coolcode.ca/processinghistory/employer-fees/) use a separate dated review. Edit the list of example headcounts (whole numbers from 1 to 10,000) in `web/fee-examples.json`. The first opens automatically. Visitors can also enter other counts. Country links carry only the country code into this comparison.
+
+After each successful scheduled or manual collection, `python scripts/employer_fees.py` looks for selected amounts and wording on the linked federal pages. A mismatch or outage flags the example for review in the build and on the page, leaving the reviewed figures in place. This cannot establish eligibility or catch every policy change. At least every six months and after warnings, review the linked guidance and regulations. Update rates and assumptions in `web/fee-model.mjs`, `web/employer-fees.mjs`, `scripts/employer_fees.py` and tests. Only then change `CHECKED`, run the check to refresh `web/data/employer-fee-check.json` and use the build and publication steps below.
 
 Add a named scenario in `web/examples.json` using a supported program slug and country code. It will have its own static, preselected result and canonical URL. Every retained country is selectable from every preset. Changing a selection updates the heading, current estimate, chart, evidence table, downloads and share link together. The three named presets keep their published URLs, and other combinations can be bookmarked with the program and country in the URL. For new programs verify source schema, methodology and country coverage before adding them to `PROGRAMS` in the collector. To import older supported records, download timestamped original Wayback JSON files named with their 14-digit capture timestamps and clone the cited mirror. Run `python3 scripts/backfill.py MIRROR_CHECKOUT WAYBACK_DIR` followed by `python3 scripts/collect.py`.
 

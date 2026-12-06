@@ -54,6 +54,19 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.locator('#study').get_by_role('link',name='Explore the full study permit timeline').click()
                 assert page.locator('#program').input_value() == 'study' and page.locator('#country').input_value() == 'IN'
+                page.click('#fees')
+                page.wait_for_selector('#receipt')
+                assert page.input_value('#origin') == 'IN'
+                assert '$690 employer total' in page.inner_text('#receipt')
+                page.uncheck('#applications')
+                assert '$1,550 for all applicants' in page.inner_text('#receipt')
+                page.fill('#people','0')
+                assert page.is_hidden('#receipt')
+                page.click('[data-size="10"]')
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.click('button[type=submit]')
+                page.wait_for_selector('#records tr')
+                assert page.input_value('#program') == 'work' and page.input_value('#country') == 'IN'
                 static = browser.new_page(java_script_enabled=False, viewport={'width': 320, 'height': 640})
                 static.goto(f"http://127.0.0.1:{server.server_port}/example-tool/records/")
                 static.get_by_role('link', name='India', exact=True).click()

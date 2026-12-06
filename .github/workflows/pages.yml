@@ -28,6 +28,9 @@ jobs:
         id: refresh
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python3 scripts/collect.py
+      - name: Compare selected employer fee amounts and conditions
+        if: steps.refresh.outcome == 'success'
+        run: python3 scripts/employer_fees.py
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder

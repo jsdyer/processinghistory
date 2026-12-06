@@ -51,6 +51,17 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
                 self.assertNotIn("{{", page)
 
+    def test_add_employer_preset_and_publish_guide(self):
+        (self.root/'web/fee-examples.json').write_text('[9,17]')
+        build(self.root)
+        site = self.root/'dist'
+        guide = (site/'employer-fees/index.html').read_text()
+        self.assertIn('data-size="17"',guide)
+        self.assertIn('value="9"',guide)
+        self.assertIn('$690',guide)
+        self.assertIn('employer-fees/',(site/'sitemap.xml').read_text())
+        self.assertIn('../../employer-fees/#IN',(site/'records/in/index.html').read_text())
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)
