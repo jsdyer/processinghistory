@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import threading
 from playwright.sync_api import sync_playwright
-from selection_browser import verify
+from selection_browser import verify, verify_opening
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,11 +67,23 @@ def main():
                 page.click('button[type=submit]')
                 page.wait_for_selector('#records tr')
                 assert page.input_value('#program') == 'work' and page.input_value('#country') == 'IN'
+                delayed = browser.new_page(viewport={"width":320,"height":800})
+                verify_opening(delayed, f"http://127.0.0.1:{server.server_port}/example-tool/")
+                delayed.close()
                 static = browser.new_page(java_script_enabled=False, viewport={'width': 320, 'height': 640})
                 static.goto(f"http://127.0.0.1:{server.server_port}/example-tool/records/")
                 static.get_by_role('link', name='India', exact=True).click()
                 assert static.locator('.profile-estimate').count() == 4
                 assert static.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                static.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?program=work&country=IN")
+                assert 'Static example' in static.inner_text('#main')
+                assert static.locator('#search').is_hidden()
+                assert static.locator('#estimate').is_visible()
+                static.get_by_role('link',name='Find your country and application type in the directory').click()
+                assert static.locator('.country-list').first.is_visible()
+                static.goto(f"http://127.0.0.1:{server.server_port}/example-tool/work-permit-united-states/")
+                assert 'United States' in static.inner_text('#context')
+                assert static.locator('#records tr').count()>0
                 static.close()
                 assert not errors, errors
                 browser.close()

@@ -104,3 +104,45 @@ if __name__ == '__main__':
         browser = playwright.chromium.launch(executable_path=os.environ.get('CHROME_BIN'))
         verify(browser.new_page(), 'https://coolcode.ca/processinghistory/')
         browser.close()
+
+
+def verify_opening(page, base):
+    """Pause the module and the data separately so neither race can hide a stale result."""
+    module, data = [], []
+    def release(pending):
+        for _ in range(500):
+            if pending:
+                pending.pop().continue_()
+                return
+            page.wait_for_timeout(20)
+        raise AssertionError('Expected a paused timeline request')
+    module_pattern = '**/app.mjs*'
+    series_pattern = '**/series/IN.json'
+    page.route(module_pattern, lambda route: module.append(route))
+    page.route(series_pattern, lambda route: data.append(route))
+    page.goto(base+'?program=work&country=IN', wait_until='commit')
+    page.locator('#opening-status').wait_for()
+    page.wait_for_function("document.readyState !== 'loading'")
+    assert 'Loading' in page.inner_text('#opening-status')
+    assert page.locator('#opening a').is_visible()
+    for selector in ['#heading','#estimate','#search','#csv','#records']:
+        assert page.locator(selector).is_hidden(),selector
+    release(module)
+    page.locator('#result[aria-busy=true]').wait_for()
+    assert page.locator('#opening').is_hidden()
+    assert page.locator('#program').input_value()=='work'
+    assert page.locator('#estimate').inner_text()=='Loading…'
+    assert page.locator('#records tr').count()==0
+    assert page.locator('#csv').get_attribute('href').endswith('/work/IN.csv')
+    release(data)
+    check_selection(page,base,'work','IN')
+    page.unroute(module_pattern)
+    page.unroute(series_pattern)
+    page.route(module_pattern,lambda route:route.abort())
+    page.goto(base+'visitor-visa-india/?program=work&country=IN')
+    assert page.locator('#opening a').is_visible()
+    assert page.locator('#estimate').is_hidden()
+    assert 'not loaded' in page.inner_text('#opening-status')
+    page.locator('#opening a').click()
+    assert page.locator('.country-list').first.is_visible()
+    page.unroute(module_pattern)

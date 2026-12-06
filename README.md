@@ -20,6 +20,8 @@ Older observations come from two sources: original files from the [Wayback CDX](
 
 The [country directory](https://coolcode.ca/processinghistory/records/) is rebuilt from the same validated history as the interactive timelines. A country qualifies after two programs each have numbered estimates in at least two dated editions. The result sitemap and directory feature countries with at least two numbered estimates in the latest capture. A later gap retains the country page at its stable country-code URL. The comparison window is 28–42 days before the latest IRCC edition. Missing estimates and observations stay visible. The [India comparison](https://coolcode.ca/processinghistory/records/in/) links to each program’s complete evidence table, chart and CSV.
 
+Shared query links hide the landing example until the selected timeline and download links are ready to display. If the module cannot start, the visitor can still open the static country directory. With JavaScript disabled, each landing page explicitly labels its fixed example and links to that directory.
+
 ## Expand or customize
 
 [Employer fee examples](https://coolcode.ca/processinghistory/employer-fees/) use a separate dated review. Edit the list of example headcounts (whole numbers from 1 to 10,000) in `web/fee-examples.json`. The first opens automatically. Visitors can also enter other counts. Country links carry only the country code into this comparison.

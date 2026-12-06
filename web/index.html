@@ -1,5 +1,35 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{TITLE}} · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="ASSET_BASEstyle.css"><script type="module" src="ASSET_BASEapp.mjs"></script>{{VISIT_COUNTER}}</head>
-<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to estimates</a><header><a href="https://coolcode.ca/">← CoolCode</a><span>Canadian immigration · Public records</span></header><main id="main" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES"><h1 id="heading">{{TITLE}}</h1><p class="lead" id="lead">{{DESCRIPTION}}</p>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{TITLE}} · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="ASSET_BASEstyle.css"><style>
+#opening{display:none}
+.opening #main>:not(#opening){display:none!important}
+.opening #opening{display:block}
+</style>
+<script>
+// Query links share a static landing page. Hide its example before the first paint.
+{
+  const query = new URLSearchParams(location.search);
+  if (query.has('program') || query.has('country')) {
+    document.documentElement.classList.add('opening');
+    document.title = 'IRCC Processing Time History · CoolCode';
+    const delayed = () => {
+      const status = document.getElementById('opening-status');
+      if (status) status.textContent = 'The selected timeline has not loaded. Try reloading or open the country directory below.';
+    };
+    addEventListener('error', event => {
+      if (event.target?.id === 'timeline-module') delayed();
+    }, true);
+    setTimeout(delayed, 12000);
+  }
+}
+</script>
+<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=2"></script>{{VISIT_COUNTER}}</head>
+<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to estimates</a><header><a href="https://coolcode.ca/">← CoolCode</a><span>Canadian immigration · Public records</span></header><main id="main" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
+<section id="opening" class="surface"><h2>IRCC Processing Time History</h2>
+<p id="opening-status" role="status">Loading your selected timeline…</p>
+<p><a href="ASSET_BASErecords/">Browse published estimates by country without JavaScript</a></p></section>
+<noscript><style>#search,#share{display:none}</style><section class="surface"><strong>Static example · CONTEXT</strong>
+<p>With JavaScript off, this page cannot apply country or program choices from a link. The figures and downloads below cover only the example named above.</p>
+<a href="ASSET_BASErecords/">Find your country and application type in the directory</a></section></noscript>
+<h1 id="heading">{{TITLE}}</h1><p class="lead" id="lead">{{DESCRIPTION}}</p>
 <form id="search" class="grid"><div><label for="program">Application</label><select id="program">PROGRAM_OPTIONS</select></div><div><label for="country">Applying from</label><select id="country">COUNTRY_OPTIONS</select></div></form>
 <section class="result" id="result" aria-live="polite"><p id="context">CONTEXT</p><h2 id="estimate">HEADLINE</h2><p id="issued">IRCC source edition ASOF</p></section>
 <nav aria-label="Country comparisons"><a id="country-profile" href="PROFILE_PATH">PROFILE_LABEL</a><a id="all-profiles" href="ASSET_BASErecords/">Browse country comparisons</a><a id="fees" href="ASSET_BASEemployer-fees/">What do employers pay to hire temporary foreign workers?</a></nav>

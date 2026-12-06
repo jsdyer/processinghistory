@@ -54,8 +54,8 @@ const presets = [...$('presets').querySelectorAll('a')].map(link => {
 });
 const canonicalLink = document.querySelector('link[rel="canonical"]');
 const publicBase = canonicalLink ? new URL(location.pathname === base.pathname ? '.' : '..', canonicalLink.href) : null;
-const initial = {program: $('program').value, country: $('country').value};
-let shown = initial;
+// Restored form values may differ from the evidence in the server-rendered table.
+let shown = {program: $('main').dataset.startProgram, country: $('main').dataset.startCountry};
 function selectionFromAddress() {
   const address = new URL(location.href);
   const preset = presets.find(p => p.url.pathname === address.pathname) || presets[0];
@@ -122,6 +122,8 @@ async function change(pushAddress = false) {
     $('records').replaceChildren();
     $('plot').replaceChildren();
   }
+  // The heading, controls and links now describe this selection. Any stale rows are gone.
+  document.documentElement.classList.remove('opening');
   try {
     const [provenance, data] = await Promise.all([
       historyData('series/provenance.json'), historyData('series/' + country + '.json')

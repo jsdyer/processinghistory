@@ -84,7 +84,8 @@ def body(stage, countries):
 <p>Some short-term performers can work without a permit. The examples assume permits and fees apply. They omit biometrics, provincial charges, recruitment, travel, wages and other costs. Check eligibility with the government before applying.</p></section>
 <section class="surface"><h2>How long might the permit take?</h2>
 <p>Check IRCC’s history by country of application. An LMIA assessment has a separate timeline. Visa and permit fees follow the program rules. Changing the country below only changes the timeline. These fee examples cannot predict an approval or processing date.</p>
-<form action="../" method="get"><input type="hidden" name="program" value="work"><label for="origin">Applying from</label>
+<noscript><style>#history-form{{display:none}}</style><p><a href="../records/">Browse country estimates without JavaScript</a></p></noscript>
+<form id="history-form" action="../" method="get"><input type="hidden" name="program" value="work"><label for="origin">Applying from</label>
 <select id="origin" name="country">{options}</select><button type="submit">See work permit history</button></form>
 <p><a href="https://coolcode.ca/lmiatrail/">Explore positive LMIA decisions by employer</a>. Counts of approved positions alone cannot establish what a particular business paid. Applications can fail and exemptions vary.</p></section>
 <section><h2>Official fees and exceptions</h2><p>Reviewed {CHECKED}. {message}</p>
