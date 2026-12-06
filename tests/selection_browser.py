@@ -8,12 +8,19 @@ from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
 
 
+def choose_country(page, query):
+    field = page.get_by_role('combobox', name='Applying from')
+    field.fill(query)
+    field.press('Enter')
+
+
 def check_selection(page, base, program, country, check_exports=False):
     name = page.locator('#country option:checked').inner_text()
     page.wait_for_function(
         """([program,country]) => document.querySelector('#result').getAttribute('aria-busy') === 'false' &&
         document.querySelector('#retry').hidden && document.querySelector('#csv').href.endsWith('/'+program+'/'+country+'.csv')""",
         arg=[program, country])
+    assert page.input_value('#country-search') == name
     # The established U.S. landing title uses the short form of IRCC's country name.
     heading_name = 'United States' if country == 'US' else name
     assert heading_name in page.locator('h1').inner_text()
@@ -55,7 +62,7 @@ def verify(page, base):
     check_selection(page, base, visitor, 'IN', True)
     assert page.locator('link[rel="canonical"]').get_attribute('href') == 'https://coolcode.ca/processinghistory/visitor-visa-india/'
     assert page.url == india
-    page.locator('#country').select_option('BR')
+    choose_country(page, 'BR')
     check_selection(page, base, visitor, 'BR', True)
     brazil = page.locator('#share').get_attribute('href')
     assert brazil == page.url and 'India' not in page.title()
@@ -72,11 +79,11 @@ def verify(page, base):
     page.reload()
     check_selection(page, base, visitor, 'BR', True)
     page.locator('#program').select_option('study')
-    page.locator('#country').select_option('PH')
+    choose_country(page, 'PH')
     check_selection(page, base, 'study', 'PH', True)
     assert page.url == base + 'study-permit-philippines/'
     assert page.locator('link[rel="canonical"]').get_attribute('href').endswith('/study-permit-philippines/')
-    page.locator('#country').select_option('US')
+    choose_country(page, 'US')
     page.locator('#program').select_option('work')
     check_selection(page, base, 'work', 'US', True)
     assert page.url == base + 'work-permit-united-states/'
@@ -85,7 +92,7 @@ def verify(page, base):
     check_selection(page, base, visitor, 'AU')
     # A temporarily unavailable country file must never leave another country's data on screen.
     page.route('**/series/JP.json', lambda route: route.fulfill(status=503,body='Unavailable'))
-    page.locator('#country').select_option('JP')
+    choose_country(page, 'JP')
     page.get_by_role('button',name='Retry this selection').wait_for()
     assert page.locator('#estimate').inner_text() == 'History unavailable'
     assert page.locator('#records tr, #plot circle').count() == 0

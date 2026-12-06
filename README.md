@@ -8,6 +8,8 @@ For permanent residence invitation rounds, the main page and country directory l
 Compare fees for temporary hiring. Change the number of musicians in a touring group and see why submitting offers together affects the employer while filing applications together affects the performers.
 <!-- /coolcode:guide -->
 
+In **Applying from**, type part of a name, a country code or a familiar alternative such as UK or Turkey. Tap a match, or use the arrow keys and Enter. Escape restores the selected country. The arrow beside the field opens the full list. The same control appears on the employer fees page. Filtering runs locally against the published choices. Only a selected country code is used to open its history.
+
 Country labels display punctuation supplied as HTML entities in the IRCC feed. Source captures and country codes stay unchanged.
 
 ## Sources and coverage

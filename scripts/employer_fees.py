@@ -94,7 +94,7 @@ def body(stage, countries):
 <a href="https://laws-lois.justice.gc.ca/eng/regulations/sor-2002-227/section-303.1.html">Employer fee regulation, s. 303.1</a> ·
 <a href="https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-299.html">Permit fee regulation, s. 299</a></p>
 <p>Calculations stay in your browser. Opening a timeline includes the selected country code and work permit program in its link.</p></section>
-<script type="module" src="../employer-fees.mjs"></script>'''
+<script type="module" src="../employer-fees.mjs?v=2"></script>'''
 
 
 if __name__=='__main__':

@@ -1,3 +1,4 @@
+import {countryPicker} from './country-picker.mjs';
 import {observations} from './model.mjs';
 const $=id=>document.getElementById(id), base=new URL('.',import.meta.url);
 async function read(path){const r=await fetch(new URL(path,base));if(!r.ok)throw new Error('Could not load this history.');return r.json();}
@@ -150,8 +151,11 @@ async function change(pushAddress = false) {
 for (const selector of [$('program'), $('country')]) {
   selector.addEventListener('change', () => change(true));
 }
-addEventListener('popstate', () => { selectionFromAddress(); change(); });
+$('search').onsubmit=event=>event.preventDefault();
+const syncCountry=countryPicker($('country'));
+addEventListener('popstate', () => { selectionFromAddress(); syncCountry(); change(); });
 $('more').onclick = () => { visible += 50; drawTable(); };
 $('retry').onclick = () => change();
 selectionFromAddress();
+syncCountry();
 change();

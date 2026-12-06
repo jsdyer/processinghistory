@@ -1,3 +1,4 @@
+import {countryPicker} from './country-picker.mjs';
 import {costs} from './fee-model.mjs';
 
 const get = id => document.getElementById(id);
@@ -44,5 +45,6 @@ for (const button of presets) button.onclick=()=>{people.value=button.dataset.si
 for (const id of ['people','offers','applications']) get(id).oninput=render;
 const country=location.hash.slice(1);
 if ([...get('origin').options].some(o=>o.value===country)) get('origin').value=country;
+countryPicker(get('origin'));
 render();
 document.querySelector('.fee-lab').hidden=false;

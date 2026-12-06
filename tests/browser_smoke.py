@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import threading
 from playwright.sync_api import sync_playwright
-from selection_browser import verify, verify_opening
+from selection_browser import verify, verify_opening, choose_country
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,7 +33,21 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert page.get_by_role("link", name="Find Express Entry cut-off scores and invitation counts").get_attribute("href") == "https://coolcode.ca/drawledger/rounds/"
                 page.locator("#records tr:nth-child(10)").wait_for()
-                page.locator("#country").select_option("US")
+                field = page.get_by_role('combobox', name='Applying from')
+                previous = field.input_value()
+                previous_url = page.url
+                field.fill('not a country')
+                assert 'No matches' in page.inner_text('#country-search-status')
+                field.press('Escape')
+                assert field.input_value() == previous and page.url == previous_url
+                field.fill('congo')
+                assert page.locator('[role=option]').count()==2
+                field.press('ArrowDown')
+                field.press('ArrowDown')
+                assert field.get_attribute('aria-activedescendant').endswith('-1')
+                field.press('Enter')
+                assert page.input_value('#country') == 'CG'
+                choose_country(page, 'U.S.A.')
                 page.locator("#program").select_option("work")
                 page.wait_for_function("document.getElementById('csv').href.includes('/series/work/US.csv')")
                 assert "United States" in page.locator("#context").inner_text()
@@ -67,6 +81,19 @@ def main():
                 page.click('button[type=submit]')
                 page.wait_for_selector('#records tr')
                 assert page.input_value('#program') == 'work' and page.input_value('#country') == 'IN'
+                mobile = browser.new_page(viewport={'width':320,'height':700},has_touch=True,is_mobile=True)
+                mobile.goto(f'http://127.0.0.1:{server.server_port}/example-tool/employer-fees/#IN')
+                origin=mobile.locator('#origin-search')
+                assert origin.input_value()=='India'
+                origin.tap()
+                origin.fill('cote')
+                mobile.get_by_role('option',name='Côte d’Ivoire CI').tap()
+                assert mobile.input_value('#origin')=='CI'
+                assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                mobile.locator('#history-form button[type=submit]').tap()
+                mobile.locator('#country-search').wait_for()
+                assert mobile.input_value('#country')=='CI' and mobile.input_value('#program')=='work'
+                mobile.close()
                 delayed = browser.new_page(viewport={"width":320,"height":800})
                 verify_opening(delayed, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 delayed.close()

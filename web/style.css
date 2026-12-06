@@ -23,3 +23,17 @@
 #receipt{margin-top:.7rem;overflow-wrap:anywhere}
 #receipt strong{display:block;font-size:1.35rem;color:#b9f6d8;margin-top:.65rem}
 #origin{margin:.3rem 0;width:min(100%,23rem)}
+
+/* An editable country field backed by the original IRCC options. */
+.country-hint{display:block;margin-bottom:.2rem;font-size:.88rem;font-weight:400}
+.country-picker{position:relative}
+.country-picker input{padding-right:3rem;min-height:46px;font-size:max(1rem,16px)}
+.country-picker button{position:absolute;right:1px;top:1px;width:44px;height:calc(100% - 2px);padding:0;background:white;color:#125f55;border:0;border-left:1px solid #78928a;font-size:1.2rem}
+.country-picker ul{position:absolute;z-index:8;top:100%;left:0;right:0;max-height:min(18rem,40dvh);overflow:auto;overscroll-behavior:contain;margin:2px 0;padding:.2rem;list-style:none;background:white;border:1px solid #47675e;border-radius:.35rem;box-shadow:0 .5rem 1rem #132c322b}
+.country-picker li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;min-height:44px;margin:0;padding:.45rem .6rem;cursor:pointer;overflow-wrap:anywhere}
+.country-picker li[aria-selected=true]{font-weight:bold}
+.country-picker li:hover,.country-picker li.active{color:white;background:#125f55}
+.country-picker li.active{outline:2px solid currentColor;outline-offset:-4px}
+.country-picker+span:not(:empty){display:block;margin:.25rem 0;font-size:.9rem}
+.country-picker:has(input[aria-expanded=true])+span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(min-width:42.01rem){#search{align-items:end}}
