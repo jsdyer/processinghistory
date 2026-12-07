@@ -40,7 +40,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn('Côte d’Ivoire', page)
         self.assertIn('China (People’s Republic of)', page)
         self.assertNotIn('&amp;rsquo;', page)
-        self.assertIn('href="./style.css"', page)
+        self.assertIn('href="./style.css?v=6"', page)
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
