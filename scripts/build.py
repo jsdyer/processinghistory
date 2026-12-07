@@ -86,8 +86,8 @@ def build(root=ROOT):
             html = re.sub(r'<link\b[^>]*\brel=["\']icon["\'][^>]*>', "", html, flags=re.I)
             links = (f'<link rel="icon" type="image/svg+xml" href="{prefix}tool-mark.svg">'
                      f'<link rel="stylesheet" href="{prefix}identity.css">')
-            if document == stage / "index.html":
-                links += '<link rel="stylesheet" href="./landing.css">'
+            if 'id="timeline-module"' in html:
+                links += f'<link rel="stylesheet" href="{prefix}landing.css">'
             document.write_text(html.replace("</head>", links + "</head>", 1), encoding="utf-8")
         if output.exists():
             shutil.rmtree(output)

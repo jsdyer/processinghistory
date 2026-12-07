@@ -33,6 +33,31 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert page.get_by_role("link", name="Find Express Entry cut-off scores and invitation counts").get_attribute("href") == "https://coolcode.ca/drawledger/rounds/"
                 page.locator("#records tr:nth-child(10)").wait_for()
+                page.locator('#edition').wait_for()
+                page.click('#first')
+                assert page.input_value('#edition') in page.inner_text('#plot')
+                assert page.locator('#range a').count()==2
+                first=page.input_value('#edition')
+                page.click('#show-record')
+                assert first in page.inner_text('#selected-observation')
+                assert page.locator('#selected-observation').evaluate('e=>document.activeElement===e')
+                page.goto(page.locator('#compare-link').get_attribute('href'))
+                page.locator('#edition').wait_for()
+                assert page.input_value('#edition')==first
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.locator('#edition').wait_for()
+                page.click('#previous')
+                assert page.input_value('#edition') in page.inner_text('#change')
+                assert page.locator('#plot circle[r="6"]').count()==1
+                guide=browser.new_page(viewport={'width':320,'height':840})
+                guide.goto(page.locator('a[href*="reading-the-estimates"]').first.evaluate('a=>a.href'))
+                guide.locator('#slow').press('End')
+                assert '42.5 days' in guide.inner_text('#mean')
+                assert '40 days' in guide.inner_text('#threshold')
+                assert guide.locator('#bars li').count()==10
+                assert guide.locator('.profile-summary a').count()>=3
+                assert guide.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                guide.close()
                 field = page.get_by_role('combobox', name='Applying from')
                 previous = field.input_value()
                 previous_url = page.url

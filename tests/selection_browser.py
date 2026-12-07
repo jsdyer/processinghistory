@@ -96,6 +96,7 @@ def verify(page, base):
     page.get_by_role('button',name='Retry this selection').wait_for()
     assert page.locator('#estimate').inner_text() == 'History unavailable'
     assert page.locator('#records tr, #plot circle').count() == 0
+    assert page.locator('#insights').is_hidden()
     assert 'Japan' in page.locator('h1').inner_text()
     page.unroute('**/series/JP.json')
     page.get_by_role('button',name='Retry this selection').click()

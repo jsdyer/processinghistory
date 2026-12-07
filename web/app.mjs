@@ -1,5 +1,6 @@
 import {countryPicker} from './country-picker.mjs';
-import {observations} from './model.mjs';
+import {observations} from './model.mjs?v=4';
+import {showInsights} from './insights.mjs';
 const $=id=>document.getElementById(id), base=new URL('.',import.meta.url);
 async function read(path){const r=await fetch(new URL(path,base));if(!r.ok)throw new Error('Could not load this history.');return r.json();}
 const profileCodes = new Set($('main').dataset.countryProfiles.split(' '));
@@ -27,19 +28,34 @@ let seq=0,rows=[],visible=12;
 function drawTable(){
   $('records').replaceChildren(...rows.slice(-visible).reverse().map(r=>{
     const tr=document.createElement('tr');
+    if(r===selected)tr.id='selected-observation';
     for(const s of [r.date,r.issued,r.label]){const td=document.createElement('td');td.textContent=s;tr.append(td);}
     const td=document.createElement('td'),a=document.createElement('a');a.href=r.source;a.textContent='Source';td.append(a);tr.append(td);return tr;
   }));$('more').hidden=rows.length<=visible;
 }
+let selected=null;
 function plot(rows) {
   const numeric=rows.filter(r=>r.day!==null);$('plot').replaceChildren();if(numeric.length<2)return;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-  const width=720,height=135,left=43,margin=12,dates=rows.map(r=>Date.parse(r.date)),first=dates[0],span=dates.at(-1)-first||1,peak=Math.max(...numeric.map(r=>r.day),1);
-  svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('role','img');svg.setAttribute('aria-label','Historical observations in days. Dots mark available dates. Exact values are in the table.');svg.style.width='100%';
+  const width=Math.max(240,$('plot').clientWidth),height=210,left=43,margin=15,dates=rows.map(r=>Date.parse(r.date)),first=dates[0],span=dates.at(-1)-first||1,peak=Math.max(...numeric.map(r=>r.day),1);
+  svg.setAttribute('role','img');svg.setAttribute('aria-label','Historical observations in days. Dots mark available dates. Exact values are in the table.');svg.style.width='100%';svg.setAttribute('viewBox','0 0 '+width+' '+(height+30));
   function add(tag,attrs,label){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label)el.textContent=label;svg.append(el);return el;}
   for(const tick of [0,peak]){const y=height-margin-(height-2*margin)*tick/peak;add('line',{x1:left,x2:width-margin,y1:y,y2:y,stroke:'#c6d0ca'});add('text',{x:2,y:tick?y+6:y,'font-size':12,fill:'#233e3b'},tick+'d');}
-  for(const r of numeric)add('circle',{cx:left+(width-left-margin)*(Date.parse(r.date)-first)/span,cy:height-margin-(height-2*margin)*r.day/peak,r:2,fill:'#1c6e60'});
+  add('text',{x:left,y:height+7,'font-size':13},rows[0].date);
+  add('text',{x:width-margin,y:height+7,'font-size':13,'text-anchor':'end'},rows.at(-1).date);
+  for(const r of [...numeric.filter(r=>r!==selected),...(selected?[selected]:[])]) {
+    const marked=r===selected;
+    const point=add('circle',{cx:left+(width-left-margin)*(Date.parse(r.date)-first)/span,cy:height-margin-(height-2*margin)*r.day/peak,r:marked?6:2.7,fill:marked?'#b34c11':'#1c6e60',stroke:marked?'#40240e':'none'});
+    const tip=document.createElementNS(ns,'title');
+    tip.textContent=r.date+' · '+r.label+' · IRCC edition '+r.issued;
+    point.append(tip);
+  }
   $('plot').append(svg);
+  if(selected) {
+    const note=document.createElement('small');
+    note.textContent='Larger orange dot · '+selected.label+' in the '+selected.issued+' edition, observed '+selected.date+'.';
+    $('plot').append(note);
+  }
 }
 const programNames = {
   'visitor-outside-canada': 'Canada Visitor Visa Processing Time',
@@ -118,6 +134,8 @@ async function change(pushAddress = false) {
   if (shown?.program !== program || shown?.country !== country) {
     shown = null;
     rows = [];
+    selected=null;
+    $('insights').hidden=true;
     $('estimate').textContent = 'Loading…';
     $('issued').textContent = '';
     $('records').replaceChildren();
@@ -136,8 +154,9 @@ async function change(pushAddress = false) {
     $('issued').textContent = 'IRCC source edition ' + latest.issued + ' · observed ' + latest.date + ' UTC';
     visible = 12;
     shown = {program, country};
-    drawTable();
-    plot(rows);
+    selected=null;
+    showInsights(rows,row=>{selected=row;drawTable();plot(rows);});
+    if(!selected){drawTable();plot(rows);}
     $('status').textContent = '';
   } catch {
     if (ticket !== seq) return;
@@ -156,6 +175,20 @@ const syncCountry=countryPicker($('country'));
 addEventListener('popstate', () => { selectionFromAddress(); syncCountry(); change(); });
 $('more').onclick = () => { visible += 50; drawTable(); };
 $('retry').onclick = () => change();
+$('show-record').onclick = event=>{
+  event.preventDefault();
+  if(!selected)return;
+  visible=Math.max(visible,rows.length-rows.indexOf(selected));
+  drawTable();
+  const target=$('selected-observation');
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center'});
+};
+let plotWidth=0;
+new ResizeObserver(([entry])=>{
+  if(entry.contentRect.width!==plotWidth){plotWidth=entry.contentRect.width;plot(rows);}
+}).observe($('plot'));
 selectionFromAddress();
 syncCountry();
 change();

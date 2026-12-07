@@ -1,7 +1,7 @@
 {
   "id": "processinghistory",
   "title": "IRCC Processing Time History",
-  "description": "Compare published Canadian visa and permit processing times by application type, country and observation date. Compare employer fees for temporary hiring.",
+  "description": "Compare Canadian visa and permit estimates by country and date. See earlier highs and lows, learn how IRCC measures processing time and compare temporary hiring fees.",
   "category": "explorers",
   "tags": [
     "Canada",
@@ -10,7 +10,10 @@
     "immigration",
     "processing times",
     "LMIA fees",
-    "employer compliance fee"
+    "employer compliance fee",
+    "wait times",
+    "80th percentile",
+    "processing history"
   ],
   "icon": "calendar-days",
   "url": "/processinghistory/",

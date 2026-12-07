@@ -73,7 +73,7 @@ def page(stage, tool, path, title, description, body, discoverable=True):
 {robots}<link rel="stylesheet" href="{base}style.css">{metrics}
 </head><body data-tool-id="{escape(tool['id'],quote=True)}"><a class="skip" href="#main">Skip to results</a>
 <header>{link(base, 'IRCC Processing Time History')}{link('https://coolcode.ca/', 'CoolCode.ca')}</header>
-<main id="main">{body}</main><footer>{link(CHECKER, 'IRCC’s current processing times')}
+<main id="main">{body}</main><footer>{link(base+'reading-the-estimates/', 'How to read an IRCC estimate') if path!='reading-the-estimates/' else ''}{link(CHECKER, 'IRCC’s current processing times')}
 {link(base, 'Compare individual application histories')}{report}</footer></body></html>'''
     (dest / 'index.html').write_text(add_search_metadata(doc, view, category='ReferenceApplication'), encoding='utf-8')
 

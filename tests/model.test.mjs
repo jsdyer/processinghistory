@@ -1,3 +1,29 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {days,observations} from '../web/model.mjs';
 test('discrete source units and absent values',()=>{assert.equal(days('3 weeks'),21);assert.equal(days('1 day'),1);assert.equal(days('No processing time available'),null);assert.equal(days(null),null);});
 test('preserves missing country row rather than zero',()=>{assert.equal(observations([null],[{issued:{},observed:'2021-01-20T00:00:00Z',evidence:'source'}],'work')[0].label,'No row in this capture');});
+
+import {editionStats,difference,illustration} from '../web/model.mjs';
+const row=(issued,label)=>({issued,label,day:days(label)});
+test('latest correction, withdrawal, ties and gaps remain distinct',()=>{
+  const rows=[row('2025-10-01','100 days'),row('2025-10-01','No estimate'),
+    row('2025-10-02','1 WEEK'),row('2025-11-04','7 days'),row('2025-12-02','3 weeks')];
+  const s=editionStats(rows);
+  assert.equal(s.usable.length,3);
+  assert.equal(s.low,rows[3]);
+  assert.equal(s.high,rows[4]);
+  assert.equal(s.month,rows[3]);
+  assert.equal(difference(s.current,s.month),'The latest estimate is 14 days longer.');
+  assert.equal(difference(s.current,rows[2]),'The latest estimate is 2 weeks longer.');
+  assert.equal(editionStats([rows[2],rows[4]]).month,undefined);
+  for(const incomplete of [row('Unavailable','2 days'),row('2025-12-04',null)]) {
+    const missing=editionStats([...rows,incomplete]);
+    assert.equal(missing.current,null);
+    assert.deepEqual(missing.prior,[]);
+  }
+});
+test('slower last ten move the average without moving decision 80',()=>{
+  assert.equal(illustration(50).mean,27.5);
+  assert.equal(illustration(200).mean,42.5);
+  assert.equal(illustration(200).threshold,40);
+  assert.throws(()=>illustration(49));
+});
