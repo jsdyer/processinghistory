@@ -33,7 +33,7 @@ function drawTable(){
     const td=document.createElement('td'),a=document.createElement('a');a.href=r.source;a.textContent='Source';td.append(a);tr.append(td);return tr;
   }));$('more').hidden=rows.length<=visible;
 }
-let selected=null;
+let selected=null, inspectedDate=null;
 function plot(rows) {
   const numeric=rows.filter(r=>r.day!==null);
   $('plot').replaceChildren();
@@ -47,7 +47,18 @@ function plot(rows) {
   add('text',{x:left,y:height+7,'font-size':13},rows[0].date);
   add('text',{x:width-margin,y:height+7,'font-size':13,'text-anchor':'end'},rows.at(-1).date);
   // Join neighbouring daily observations only. A skipped date must remain a gap.
+  // Both the SVG and the range use elapsed UTC days, including gaps.
+  const days=dates.map(date=>(date-first)/86400000);
+  const last=days.at(-1);
   const x=r=>left+(width-left-margin)*(Date.parse(r.date)-first)/span;
+  function closest(day){
+    let lo=0,hi=days.length-1;
+    while(lo<hi){
+      const m=(lo+hi)>>1;
+      if(day>(days[m]+days[m+1])/2)lo=m+1;else hi=m;
+    }
+    return lo;
+  }
   const y=r=>height-margin-(height-2*margin)*r.day/peak;
   for(let i=1;i<numeric.length;i++){
     const a=numeric[i-1],b=numeric[i];
@@ -66,11 +77,15 @@ function plot(rows) {
   tip.className='plot-tip';
   tip.hidden=true;
   tip.setAttribute('aria-hidden','true');
-  const line=add('line',{y1:margin,y2:height-margin,stroke:'#163936','stroke-dasharray':'4 3'});
+  const line=add('line',{'data-cursor':'',y1:margin,y2:height-margin,stroke:'#163936','stroke-dasharray':'4 3'});
   const ring=add('rect',{width:16,height:16,rx:8,fill:'none',stroke:'#10272b','stroke-width':2});
   for(const item of [line,ring])item.setAttribute('pointer-events','none');
   const slider=document.createElement('input');
-  slider.type='range';slider.min=0;slider.max=rows.length-1;slider.step=1;
+  slider.type='range';slider.min=0;slider.max=last||1;slider.step=1;
+  slider.disabled=!last;
+  // The thumb centre stops half a thumb inside each end of the input.
+  slider.style.setProperty('--left',100*left/width+'%');
+  slider.style.setProperty('--right',100*margin/width+'%');
   slider.id='inspect-date';slider.setAttribute('aria-label','Inspect saved observation by date');
   const readout=document.createElement('div'),value=document.createElement('strong');
   const when=document.createElement('span'),source=document.createElement('a');
@@ -78,14 +93,20 @@ function plot(rows) {
   readout.append(value,when,source);
   frame.append(svg,tip);
   $('plot').append(frame,slider,readout);
-  let pinned=rows.length-1;
+  let pinned=rows.findIndex(r=>r.date===inspectedDate);
+  if(pinned<0)pinned=rows.length-1;
+  function pin(i,floating=false){
+    pinned=i;
+    inspectedDate=rows[i].date;
+    show(i,floating);
+  }
   function show(i,floating=false){
     const r=rows[i],px=x(r),py=r.day===null?height/2:y(r);
     const label=r.label+(r.day!==null&&/week/i.test(r.label)?' ('+r.day+' days)':'');
     value.textContent=label;
     when.textContent='Saved '+r.date+' UTC · IRCC edition '+r.issued;
     source.href=r.source;
-    slider.value=i;
+    slider.value=days[i];
     slider.setAttribute('aria-valuetext',when.textContent+' · '+label);
     line.setAttribute('x1',px);line.setAttribute('x2',px);
     ring.style.display=r.day===null?'none':'';
@@ -101,17 +122,18 @@ function plot(rows) {
   function nearest(event){
     const rect=svg.getBoundingClientRect();
     const px=(event.clientX-rect.left)*width/rect.width;
-    let lo=0,hi=rows.length-1;
-    while(lo<hi){
-      const m=(lo+hi)>>1;
-      if(px>(x(rows[m])+x(rows[m+1]))/2)lo=m+1;else hi=m;
-    }
-    return lo;
+    return closest((px-left)*last/(width-left-margin));
   }
   svg.onpointermove=e=>show(nearest(e),true);
-  svg.onpointerdown=e=>{pinned=nearest(e);show(pinned,true)};
+  svg.onpointerdown=e=>pin(nearest(e),true);
   svg.onpointerleave=svg.onpointercancel=()=>show(pinned);
-  slider.oninput=()=>{pinned=Number(slider.value);show(pinned)};
+  slider.oninput=()=>pin(closest(slider.valueAsNumber));
+  slider.onkeydown=e=>{
+    const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];
+    if(!delta)return;
+    e.preventDefault();
+    pin(Math.max(0,Math.min(rows.length-1,closest(slider.valueAsNumber)+delta)));
+  };
   show(pinned);
   if(selected) {
     const note=document.createElement('small');
@@ -196,6 +218,7 @@ async function change(pushAddress = false) {
   if (shown?.program !== program || shown?.country !== country) {
     shown = null;
     rows = [];
+    inspectedDate=null;
     selected=null;
     $('insights').hidden=true;
     $('estimate').textContent = 'Loading…';

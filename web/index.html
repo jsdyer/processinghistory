@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{TITLE}} · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="ASSET_BASEstyle.css"><style>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{TITLE}} · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="ASSET_BASEstyle.css?v=6"><style>
 #opening{display:none}
 .opening #main>:not(#opening){display:none!important}
 .opening #opening{display:block}
@@ -21,7 +21,7 @@
   }
 }
 </script>
-<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=5"></script>{{VISIT_COUNTER}}</head>
+<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=6"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to estimates</a><header><a href="https://coolcode.ca/">← CoolCode</a><span>Canadian immigration · Public records</span></header><main id="main" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
 <section id="opening" class="surface"><h2>IRCC Processing Time History</h2>
 <p id="opening-status" role="status">Loading your selected timeline…</p>
@@ -37,7 +37,7 @@
 <section class="surface timeline" id="timeline" hidden>
 <h2 id="history-title">Processing time in days<span class="visually-hidden"> · CONTEXT</span></h2>
 <div id="plot"></div>
-<p class="key">Move across the chart for the nearest saved date. Click or tap to keep a reading, or use the slider and arrow keys. The orange comparison stays separate. Each dot shows a saved estimate in days. A week counts as seven days. Blank dates have no recorded duration. <a href="#observations">See dated values</a>.</p>
+<p class="key">Move across the chart for the nearest saved date. Click or tap to keep a reading, or drag the slider. It follows calendar time and snaps to saved dates. Arrow keys step between readings. The orange comparison stays separate. Each dot shows a saved estimate in days. A week counts as seven days. Blank dates have no recorded duration. <a href="#observations">See dated values</a>.</p>
 </section>
 <section id="insights" class="surface" hidden><h2>Has the estimate changed?</h2>
 <div id="change" role="status"></div>

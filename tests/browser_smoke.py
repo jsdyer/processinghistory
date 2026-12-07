@@ -55,7 +55,30 @@ def main():
                 page.mouse.move(1,1)
                 assert page.locator('.plot-tip').is_hidden()
                 assert first_date in page.inner_text('.plot-readout')
-                page.locator('#inspect-date').press('End')
+                # Check actual thumb geometry through gaps, including after a resize.
+                slider=page.locator('#inspect-date')
+                def aligned():
+                    return page.evaluate("""() => {
+                      const s=document.querySelector('#inspect-date'), b=s.getBoundingClientRect();
+                      const thumb=parseFloat(getComputedStyle(s).getPropertyValue('--thumb'));
+                      const cx=b.left+thumb/2+(b.width-thumb)*s.valueAsNumber/Number(s.max);
+                      const x=document.querySelector('[data-cursor]').getBoundingClientRect().left;
+                      return Math.abs(cx-x)<1.1;
+                    }""")
+                assert aligned()
+                slider.press('ArrowRight')
+                pinned=page.inner_text('.plot-readout')
+                assert first_date not in pinned and aligned()
+                for w in (390,1280):
+                    page.set_viewport_size({'width':w,'height':900})
+                    page.wait_for_function("document.querySelector('#plot svg').viewBox.baseVal.width===document.querySelector('#plot').clientWidth")
+                    assert page.inner_text('.plot-readout')==pinned and aligned()
+                box=slider.bounding_box()
+                for f in (.22,.5,.8):
+                    page.mouse.click(box['x']+box['width']*f,box['y']+box['height']/2)
+                    assert aligned()
+                slider.press('End')
+                assert aligned()
                 assert page.locator('.plot-readout a').get_attribute('href')==page.locator('#records tr a').first.get_attribute('href')
                 assert page.input_value('#edition')==baseline
                 assert page.input_value('#edition') in page.inner_text('#plot')
