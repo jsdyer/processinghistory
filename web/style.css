@@ -63,3 +63,11 @@
 #selected-observation{background:#ffedce}
 #compare-controls p{margin:.65rem 0;overflow-wrap:anywhere}
 .field-note{border-left:4px solid #ae5723;background:#fff2dc;padding:.75rem 1rem;max-width:76ch}.field-note h2{margin-top:0}
+
+.plot-frame{position:relative}
+.plot-frame svg{cursor:crosshair;touch-action:pan-y pinch-zoom}
+.plot-tip{position:absolute;pointer-events:none;white-space:pre-line;font:600 .86rem/1.4 system-ui,sans-serif;background:#103c38;color:#fff;max-width:95%;border-radius:.4rem;padding:.4rem .65rem;box-shadow:0 1px 6px #0003;overflow-wrap:anywhere}
+#inspect-date{display:block;width:calc(100% - 42px);margin:0 0 0 35px;padding:0;min-height:36px;accent-color:#176258;cursor:pointer}
+.plot-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .85rem;background:#e1f2ed;color:#152c29;padding:.55rem .75rem;margin-bottom:.5rem;border-left:4px solid #176258;font-variant-numeric:tabular-nums}
+.plot-readout a{color:#074c48;margin-left:auto}
+@media print{.plot-tip,#inspect-date{display:none}}

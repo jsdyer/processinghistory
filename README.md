@@ -3,7 +3,7 @@
 [Explore published estimates](https://coolcode.ca/processinghistory/) for visitor visas, super visas, study permits and work permits by country.
 
 <!-- coolcode:guide -->
-Choose the application and where you are applying from. The latest saved estimate sits directly above its chart. Pick an earlier edition below the graph to highlight its observation in orange, see the difference and open the original source. Lines join consecutive days only. The table, downloads, country comparisons and hiring costs follow the chart.
+Choose the application and where you are applying from. The latest saved estimate sits directly above its chart. Move across the chart to see the saved date, duration and IRCC edition. Click or tap to keep a reading and open its source. The slider supports arrow keys. Pick an earlier edition below the graph to highlight its observation in orange, see the difference and open the original source. Lines join consecutive days only. The table, downloads, country comparisons and hiring costs follow the chart.
 <!-- /coolcode:guide -->
 
 ## Reading the history

@@ -57,11 +57,62 @@ function plot(rows) {
   for(const r of [...numeric.filter(r=>r!==selected),...(selected?[selected]:[])]) {
     const marked=r===selected;
     const point=add('circle',{cx:x(r),cy:y(r),r:marked?6:2.7,fill:marked?'#b34c11':'#1c6e60',stroke:marked?'#40240e':'none'});
-    const tip=document.createElementNS(ns,'title');
-    tip.textContent=r.date+' · '+r.label+' · IRCC edition '+r.issued;
-    point.append(tip);
+    point.dataset.date=r.date;
   }
-  $('plot').append(svg);
+  // Inspect the nearest saved observation horizontally, even between small dots.
+  // Keep this cursor independent of the orange comparison and its share link.
+  const frame=document.createElement('div'),tip=document.createElement('div');
+  frame.className='plot-frame';
+  tip.className='plot-tip';
+  tip.hidden=true;
+  tip.setAttribute('aria-hidden','true');
+  const line=add('line',{y1:margin,y2:height-margin,stroke:'#163936','stroke-dasharray':'4 3'});
+  const ring=add('rect',{width:16,height:16,rx:8,fill:'none',stroke:'#10272b','stroke-width':2});
+  for(const item of [line,ring])item.setAttribute('pointer-events','none');
+  const slider=document.createElement('input');
+  slider.type='range';slider.min=0;slider.max=rows.length-1;slider.step=1;
+  slider.id='inspect-date';slider.setAttribute('aria-label','Inspect saved observation by date');
+  const readout=document.createElement('div'),value=document.createElement('strong');
+  const when=document.createElement('span'),source=document.createElement('a');
+  readout.className='plot-readout';source.textContent='Open source';
+  readout.append(value,when,source);
+  frame.append(svg,tip);
+  $('plot').append(frame,slider,readout);
+  let pinned=rows.length-1;
+  function show(i,floating=false){
+    const r=rows[i],px=x(r),py=r.day===null?height/2:y(r);
+    const label=r.label+(r.day!==null&&/week/i.test(r.label)?' ('+r.day+' days)':'');
+    value.textContent=label;
+    when.textContent='Saved '+r.date+' UTC · IRCC edition '+r.issued;
+    source.href=r.source;
+    slider.value=i;
+    slider.setAttribute('aria-valuetext',when.textContent+' · '+label);
+    line.setAttribute('x1',px);line.setAttribute('x2',px);
+    ring.style.display=r.day===null?'none':'';
+    ring.setAttribute('x',px-8);ring.setAttribute('y',py-8);
+    tip.hidden=!floating;
+    if(floating){
+      tip.textContent=r.date+' · '+label+'\nIRCC edition '+r.issued;
+      const scale=frame.clientWidth/width;
+      tip.style.left=Math.max(0,Math.min(frame.clientWidth-tip.offsetWidth,px*scale-tip.offsetWidth/2))+'px';
+      tip.style.top=(py<height/2?py*scale+13:py*scale-tip.offsetHeight-13)+'px';
+    }
+  }
+  function nearest(event){
+    const rect=svg.getBoundingClientRect();
+    const px=(event.clientX-rect.left)*width/rect.width;
+    let lo=0,hi=rows.length-1;
+    while(lo<hi){
+      const m=(lo+hi)>>1;
+      if(px>(x(rows[m])+x(rows[m+1]))/2)lo=m+1;else hi=m;
+    }
+    return lo;
+  }
+  svg.onpointermove=e=>show(nearest(e),true);
+  svg.onpointerdown=e=>{pinned=nearest(e);show(pinned,true)};
+  svg.onpointerleave=svg.onpointercancel=()=>show(pinned);
+  slider.oninput=()=>{pinned=Number(slider.value);show(pinned)};
+  show(pinned);
   if(selected) {
     const note=document.createElement('small');
     note.textContent='Larger orange dot · '+selected.label+' in the '+selected.issued+' edition, observed '+selected.date+'.';
