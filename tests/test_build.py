@@ -33,6 +33,8 @@ class BuildTests(unittest.TestCase):
         self.assertIn('reading-the-estimates/', page)
         self.assertIn('reading-the-estimates/', (self.root / 'dist/sitemap.xml').read_text())
         guide=(self.root / 'dist/reading-the-estimates/index.html').read_text()
+        for document in (page,guide):
+            self.assertIn('href="https://coolcode.ca/field-notes/ircc-processing-times-by-country/"',document)
         self.assertIn('100 applications',guide)
         self.assertIn('../illustration.mjs',guide)
         self.assertIn('Côte d’Ivoire', page)

@@ -45,4 +45,7 @@ def body(examples, catalog, countries):
     <p><strong>A projection.</strong> Some programs use a forward-looking estimate based on the queue and expected processing capacity. A service standard is another figure again, a target for the department. The archive preserves published labels and cannot identify the method for every old edition.</p>
     <p><strong>Time in this archive.</strong> An edition date belongs to IRCC. The observation date records when someone saved the file. Several captures may show the same edition. A gap only means we have no saved copy there.</p>
     <p>{link(CHECKER,"Check IRCC’s current estimate and calculation notes")} · {link("../records/","Compare visa and permit histories by country")}</p>
+    <aside class="field-note"><h2>Can two estimates move in opposite directions?</h2>
+    <p>For applications from India, the visitor visa figure rose from 32 to 34 days while the study permit figure fell from eight to seven weeks. Both comparisons use the November 4 and December 2, 2026 editions.</p>
+    <p><a href="https://coolcode.ca/field-notes/ircc-processing-times-by-country/">Choose a country and compare all four changes in Field Notes</a>.</p></aside>
     {comparisons}</article><script type="module" src="../illustration.mjs"></script>'''

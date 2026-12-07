@@ -62,3 +62,4 @@
 #search{margin-bottom:.8rem}
 #selected-observation{background:#ffedce}
 #compare-controls p{margin:.65rem 0;overflow-wrap:anywhere}
+.field-note{border-left:4px solid #ae5723;background:#fff2dc;padding:.75rem 1rem;max-width:76ch}.field-note h2{margin-top:0}
