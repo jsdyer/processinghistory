@@ -3,10 +3,14 @@
 [Explore published estimates](https://coolcode.ca/processinghistory/) for visitor visas, super visas, study permits and work permits by country.
 
 <!-- coolcode:guide -->
-Choose the country applying from and one of four IRCC country-based programs. The first result shows the latest retained value and IRCC source edition. Compare any earlier numbered edition with the latest and follow its highlighted dot to the dated observations. See the shortest and longest saved estimates. Try delaying ten of 100 fictional decisions to see why the average can move while the 80th decision stays put. Open the country comparison to see all four application types together, with dated changes from a prior edition around four weeks earlier. Review earlier observations with source links, download the selected history as CSV, or subscribe to its RSS change feed. A point is an observed estimate, never an individual completion date.
-For permanent residence invitation rounds, the main page and country directory link to Draw Ledger’s national draw and cut-off score history.
-Compare fees for temporary hiring. Change the number of musicians in a touring group and see why submitting offers together affects the employer while filing applications together affects the performers.
+Choose the application and where you are applying from. The latest saved estimate sits directly above its chart. Pick an earlier edition below the graph to highlight its observation in orange, see the difference and open the original source. Lines join consecutive days only. The table, downloads, country comparisons and hiring costs follow the chart.
 <!-- /coolcode:guide -->
+
+## Reading the history
+
+Each point represents a published estimate. Gaps have no numeric observation. A week counts as seven days for plotting. The comparison highlights the last saved copy of the chosen edition. The table preserves observations without a numeric estimate. The CSV and RSS links follow the selected application and country.
+
+
 
 In **Applying from**, type part of a name, a country code or a familiar alternative such as UK or Turkey. Tap a match, or use the arrow keys and Enter. Escape restores the selected country. The arrow beside the field opens the full list. The same control appears on the employer fees page. Filtering runs locally against the published choices. Only a selected country code is used to open its history.
 

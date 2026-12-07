@@ -3,3 +3,35 @@ main{padding-top:1rem}h1#heading{font-size:clamp(1.9rem,4vw,2.9rem);margin:.45re
 #lead{font-size:1rem;margin:.55rem 0;max-width:70ch}
 main nav{gap:.4rem .8rem;margin:.65rem 0}
 @media(max-width:38rem){body>header{gap:.45rem}main{padding-top:.65rem}}
+
+/* Keep the estimate and its history together before the comparison controls. */
+main h1#heading {max-width:none;font-size:clamp(1.5rem,3.3vw,2.35rem)}
+#search {gap:.3rem 1rem}
+#result {padding:.7rem 1rem;border-radius:.45rem .45rem 0 0}
+#result h2 {margin:0;font-size:clamp(1.55rem,3vw,2rem)}
+#result p {margin:0}
+#issued,.caution,.timeline .key {font-size:.88rem}
+#status:empty {display:none}
+#timeline {margin-top:0;padding:.7rem 1rem;border-top:0;border-radius:0 0 .45rem .45rem}
+#history-title {font-size:1.1rem;margin:.1rem 0 .35rem}
+.timeline .key {margin:.25rem 0 0;color:#405b59}
+#observations {scroll-margin-top:5rem}
+#observations h2 {margin-top:0}
+@media(min-width:44rem){
+ #result {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1rem;align-items:center}
+ #result h2 {grid-area:2/1}
+ #issued {grid-area:1/2}
+}
+@media(max-width:42rem){
+ #timeline {padding:.6rem}
+ #search label {margin:.1rem 0}
+ #search .country-hint {font-size:.8rem}
+}
+
+#history-title span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:42rem){
+ body>header>span {display:none}
+ body>header {padding-block:.45rem}
+ #main {padding-top:.35rem}
+ #context {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

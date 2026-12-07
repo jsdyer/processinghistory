@@ -35,17 +35,28 @@ function drawTable(){
 }
 let selected=null;
 function plot(rows) {
-  const numeric=rows.filter(r=>r.day!==null);$('plot').replaceChildren();if(numeric.length<2)return;
+  const numeric=rows.filter(r=>r.day!==null);
+  $('plot').replaceChildren();
+  $('timeline').hidden=!numeric.length;
+  if(!numeric.length)return;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   const width=Math.max(240,$('plot').clientWidth),height=210,left=43,margin=15,dates=rows.map(r=>Date.parse(r.date)),first=dates[0],span=dates.at(-1)-first||1,peak=Math.max(...numeric.map(r=>r.day),1);
   svg.setAttribute('role','img');svg.setAttribute('aria-label','Historical observations in days. Dots mark available dates. Exact values are in the table.');svg.style.width='100%';svg.setAttribute('viewBox','0 0 '+width+' '+(height+30));
   function add(tag,attrs,label){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label)el.textContent=label;svg.append(el);return el;}
-  for(const tick of [0,peak]){const y=height-margin-(height-2*margin)*tick/peak;add('line',{x1:left,x2:width-margin,y1:y,y2:y,stroke:'#c6d0ca'});add('text',{x:2,y:tick?y+6:y,'font-size':12,fill:'#233e3b'},tick+'d');}
+  for(const tick of [...new Set([0,Math.round(peak/2),peak])]){const y=height-margin-(height-2*margin)*tick/peak;add('line',{x1:left,x2:width-margin,y1:y,y2:y,stroke:'#c6d0ca'});add('text',{x:2,y:y+4,'font-size':12,fill:'#233e3b'},tick+' d');}
   add('text',{x:left,y:height+7,'font-size':13},rows[0].date);
   add('text',{x:width-margin,y:height+7,'font-size':13,'text-anchor':'end'},rows.at(-1).date);
+  // Join neighbouring daily observations only. A skipped date must remain a gap.
+  const x=r=>left+(width-left-margin)*(Date.parse(r.date)-first)/span;
+  const y=r=>height-margin-(height-2*margin)*r.day/peak;
+  for(let i=1;i<numeric.length;i++){
+    const a=numeric[i-1],b=numeric[i];
+    if(Date.parse(b.date)-Date.parse(a.date)===86400000)
+      add('line',{x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:'#438879','stroke-width':1.6});
+  }
   for(const r of [...numeric.filter(r=>r!==selected),...(selected?[selected]:[])]) {
     const marked=r===selected;
-    const point=add('circle',{cx:left+(width-left-margin)*(Date.parse(r.date)-first)/span,cy:height-margin-(height-2*margin)*r.day/peak,r:marked?6:2.7,fill:marked?'#b34c11':'#1c6e60',stroke:marked?'#40240e':'none'});
+    const point=add('circle',{cx:x(r),cy:y(r),r:marked?6:2.7,fill:marked?'#b34c11':'#1c6e60',stroke:marked?'#40240e':'none'});
     const tip=document.createElementNS(ns,'title');
     tip.textContent=r.date+' · '+r.label+' · IRCC edition '+r.issued;
     point.append(tip);
@@ -100,7 +111,7 @@ function renderHeading({title, description, canonical, context}) {
   $('lead').textContent = description;
   document.title = title + ' · CoolCode';
   $('context').textContent = context;
-  $('history-title').textContent = 'Recorded history · ' + context;
+  $('history-title').querySelector('span').textContent = ' · ' + context;
   document.querySelector('meta[name="description"]').content = description;
   document.querySelector('meta[property="og:title"]').content = document.title;
   document.querySelector('meta[property="og:description"]').content = description;
@@ -140,6 +151,7 @@ async function change(pushAddress = false) {
     $('issued').textContent = '';
     $('records').replaceChildren();
     $('plot').replaceChildren();
+    $('timeline').hidden=true;
   }
   // The heading, controls and links now describe this selection. Any stale rows are gone.
   document.documentElement.classList.remove('opening');

@@ -34,6 +34,13 @@ def main():
                 assert page.get_by_role("link", name="Find Express Entry cut-off scores and invitation counts").get_attribute("href") == "https://coolcode.ca/drawledger/rounds/"
                 page.locator("#records tr:nth-child(10)").wait_for()
                 page.locator('#edition').wait_for()
+                for width in (320,390,1280):
+                    page.set_viewport_size({'width':width,'height':844})
+                    page.wait_for_selector('#plot svg')
+                    assert page.locator('#plot').bounding_box()['y'] < 520
+                    assert page.locator('#plot').bounding_box()['y'] < page.locator('#insights').bounding_box()['y']
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.set_viewport_size({'width':1280,'height':1000})
                 page.click('#first')
                 assert page.input_value('#edition') in page.inner_text('#plot')
                 assert page.locator('#range a').count()==2
