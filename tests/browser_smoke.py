@@ -183,6 +183,28 @@ def main():
                 assert 'United States' in static.inner_text('#context')
                 assert static.locator('#records tr').count()>0
                 static.close()
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/work-permit-united-states/")
+                page.click('#volume-link')
+                page.wait_for_selector('#volume-bars svg')
+                assert page.locator('#search').is_hidden()
+                assert 'United States' in page.inner_text('#study-country')
+                assert 'country=US' in page.locator('#study-country').get_attribute('href')
+                page.select_option('#volume-first','2025')
+                page.select_option('#volume-second','2023')
+                assert page.locator('#volume-bars svg').count()==24
+                assert 'a=2025&b=2023' in page.locator('#volume-share').get_attribute('href')
+                for width in (320,390,1280):
+                    page.set_viewport_size({'width':width,'height':844})
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    assert page.evaluate("Array.from(document.querySelectorAll('#volume-bars td')).every(cell=>cell.scrollWidth<=cell.clientWidth+1)")
+                page.click('#volume-link')
+                page.wait_for_selector('#plot svg')
+                assert page.input_value('#country')=='US'
+                assert page.input_value('#program')=='work'
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/#permit-volume?a=2024&b=2025")
+                page.wait_for_selector('#volume-bars svg')
+                assert page.input_value('#volume-first')=='2024'
+                assert page.input_value('#volume-second')=='2025'
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed for root, preset and mobile layout")

@@ -21,14 +21,44 @@
   }
 }
 </script>
+<link rel="stylesheet" href="ASSET_BASEpermit-volume.css"><script type="module" src="ASSET_BASEpermit-volume.mjs"></script>
 <script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=6"></script>{{VISIT_COUNTER}}</head>
-<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to estimates</a><header><a href="https://coolcode.ca/">← CoolCode</a><span>Canadian immigration · Public records</span></header><main id="main" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
+<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to results</a><header><a href="https://coolcode.ca/">← CoolCode</a><a id="volume-link" href="#permit-volume" hidden>Study permit volume</a></header><main id="main" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
 <section id="opening" class="surface"><h2>IRCC Processing Time History</h2>
 <p id="opening-status" role="status">Loading your selected timeline…</p>
 <p><a href="ASSET_BASErecords/">Browse published estimates by country without JavaScript</a></p></section>
 <noscript><style>#search,#share{display:none}</style><section class="surface"><strong>Static example · CONTEXT</strong>
 <p>With JavaScript off, this page cannot apply country or program choices from a link. The figures and downloads below cover only the example named above.</p>
 <a href="ASSET_BASErecords/">Find your country and application type in the directory</a></section></noscript>
+<section id="volumes" hidden aria-labelledby="volume-title">
+  <h2 id="volume-title">Study permit volume across Canada</h2>
+  <p>These national figures count people covered by new study permit applications that IRCC finished processing. These counts exclude extensions. They tell you how much IRCC processed, without predicting approvals or wait times.</p>
+  <p id="volume-status" role="status"></p>
+  <div id="volume-comparison" hidden>
+    <div id="volume-choices">
+      <label>Year<select id="volume-first"></select></label>
+      <label>Compare with<select id="volume-second"></select></label>
+    </div>
+    <div class="result" aria-live="polite">
+      <p id="volume-period"></p>
+      <h2 id="volume-gap"></h2>
+      <p id="volume-summary"></p>
+    </div>
+    <section class="surface">
+      <h3>People by month</h3>
+      <p class="muted">The bars use the same scale. A dash means the month is missing. Only months with both figures count toward the totals.</p>
+      <table id="volume-bars">
+        <thead><tr><th scope="col">Month</th><th scope="col" id="year-one"></th><th scope="col" id="year-two"></th><th scope="col">Gap</th></tr></thead>
+        <tbody id="volume-months"></tbody>
+      </table>
+      <p class="muted">Gap = first year minus second year. Totals add the monthly figures, which IRCC rounds for privacy.</p>
+      <p><a id="volume-share">Link to this comparison</a> · <a href="/datadrawer/?drawer=castudypermits&amp;id=processed#explore">Open the full timeline in Data Drawer</a></p>
+    </section>
+    <p><a id="study-country">View study permit estimates</a> · <a href="#estimates">Return to processing times</a></p>
+    <small id="volume-checked"></small>
+  </div>
+  <p class="muted">Source · Immigration, Refugees and Citizenship Canada, <a href="https://open.canada.ca/data/en/dataset/9b34e712-513f-44e9-babf-9df4f7256550">new study permit applications processed</a>. <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
+</section>
 <h1 id="heading">{{TITLE}}</h1>
 <form id="search" class="grid"><div><label for="program">Application</label><select id="program">PROGRAM_OPTIONS</select></div><div><label for="country">Applying from</label><select id="country">COUNTRY_OPTIONS</select></div></form>
 <section class="result" id="result" aria-live="polite"><p id="context">CONTEXT</p><h2 id="estimate">HEADLINE</h2><p id="issued">IRCC source edition ASOF</p><p class="caution">Your own wait can differ. <a href="ASSET_BASEreading-the-estimates/">How estimates work</a></p>

@@ -3,7 +3,7 @@
 [Explore published estimates](https://coolcode.ca/processinghistory/) for visitor visas, super visas, study permits and work permits by country.
 
 <!-- coolcode:guide -->
-Choose the application and where you are applying from. The latest saved estimate sits directly above its chart. Move across the chart to see the saved date, duration and IRCC edition. Click or tap to keep a reading and open its source. The slider follows the same calendar scale as the chart. It snaps to the nearest saved date, and the arrow keys skip gaps one observation at a time. Pick an earlier edition below the graph to highlight its observation in orange, see the difference and open the original source. Lines join consecutive days only. The table, downloads, country comparisons and hiring costs follow the chart.
+Choose the application and where you are applying from. The latest saved estimate sits directly above its chart. Move across the chart to see the saved date, duration and IRCC edition. Click or tap to keep a reading and open its source. The slider follows the same calendar scale as the chart. It snaps to the nearest saved date, and the arrow keys skip gaps one observation at a time. Pick an earlier edition below the graph to highlight its observation in orange, see the difference and open the original source. Lines join consecutive days only. The table, downloads, country comparisons and hiring costs follow the chart. Open Study permit volume to compare the same months in two years across Canada.
 <!-- /coolcode:guide -->
 
 ## Reading the history
@@ -35,6 +35,10 @@ The [country directory](https://coolcode.ca/processinghistory/records/) is rebui
 Shared query links hide the landing example until the selected timeline and download links are ready to display. If the module cannot start, the visitor can still open the static country directory. With JavaScript disabled, each landing page explicitly labels its fixed example and links to that directory.
 
 ## Expand or customize
+
+[Study permit volume](https://coolcode.ca/processinghistory/#permit-volume) compares two years in IRCC’s [national monthly series](https://open.canada.ca/data/en/dataset/9b34e712-513f-44e9-babf-9df4f7256550) under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The totals sum IRCC’s rounded counts of people covered by processed new study permit applications. They exclude extensions. The comparison includes only months present in both years, even when one year is still in progress. National volumes cannot predict a country’s processing estimate or a person’s approval.
+
+The switch reads the latest Data Drawer index and any changed decades on CoolCode. Country and year selections are unnecessary for those requests. Data Drawer checks the IRCC workbook through the Canadian open data catalogue every 30 days. Available years follow the source automatically, with the most recent two initially selected. To replace the dated offline fallback for previews and outages, run `node scripts/refresh-drawer.mjs ../datadrawer/web/data` alongside an updated Data Drawer checkout. Review `web/castudypermits.json`, then test, build and publish to main using the steps below.
 
 [Employer fee examples](https://coolcode.ca/processinghistory/employer-fees/) use a separate dated review. Edit the list of example headcounts (whole numbers from 1 to 10,000) in `web/fee-examples.json`. The first opens automatically. Visitors can also enter other counts. Country links carry only the country code into this comparison.
 
