@@ -141,6 +141,22 @@ function plot(rows) {
     $('plot').append(note);
   }
 }
+// GC Service Inventory IDs refer to applications submitted outside Canada.
+const serviceStandards = new Map([
+  ['visitor-outside-canada', ['cic.1423', '1712', 'visitor visas']],
+  ['supervisa', ['cic.1423', '1713', 'super visas']],
+  ['study', ['cic.1428', '1714', 'study permits']],
+  ['work', ['cic.SRV03051', 'STAN00005611', 'work permits']],
+]);
+function showStandard(program) {
+  const row = serviceStandards.get(program);
+  $('standard-card').hidden = !row;
+  if (!row) return;
+  const [service, standard, label] = row;
+  const link = $('standard-link');
+  link.href = 'https://coolcode.ca/servicepromise/#' + new URLSearchParams({service, standard});
+  link.textContent = 'See the target and results for ' + label + ' in Service Promise →';
+}
 const programNames = {
   'visitor-outside-canada': 'Canada Visitor Visa Processing Time',
   supervisa: 'Canada Super Visa Processing Time',
@@ -206,6 +222,7 @@ async function change(pushAddress = false) {
   const view = describeSelection(program, country, rootLanding);
   renderHeading(view);
   showCountryProfile(country);
+  showStandard(program);
   $('share').href = view.share;
   if (pushAddress && location.href !== view.share.href) history.pushState(null, '', view.share);
   const path = 'series/' + program + '/' + country;

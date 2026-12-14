@@ -120,6 +120,7 @@ def main():
                 assert page.input_value('#country') == 'CG'
                 choose_country(page, 'U.S.A.')
                 page.locator("#program").select_option("work")
+                assert page.locator('#standard-link').get_attribute('href')=='https://coolcode.ca/servicepromise/#service=cic.SRV03051&standard=STAN00005611'
                 page.wait_for_function("document.getElementById('csv').href.includes('/series/work/US.csv')")
                 assert "United States" in page.locator("#context").inner_text()
                 page.locator("#more").click()
@@ -127,6 +128,7 @@ def main():
                 page.get_by_role("link",name="Canada Study Permit Processing Time from the Philippines").click()
                 assert page.locator("#program").input_value() == "study"
                 assert page.locator("#country").input_value() == "PH"
+                assert page.locator('#standard-link').get_attribute('href')=='https://coolcode.ca/servicepromise/#service=cic.1428&standard=1714'
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
