@@ -7,7 +7,7 @@
 // Query links share a static landing page. Hide its example before the first paint.
 {
   const query = new URLSearchParams(location.search);
-  if (query.has('program') || query.has('country')) {
+  if (query.has('program') || query.has('country') || location.hash.startsWith('#compare?')) {
     document.documentElement.classList.add('opening');
     document.title = 'IRCC Processing Time History · CoolCode';
     const delayed = () => {
@@ -22,8 +22,9 @@
 }
 </script>
 <link rel="stylesheet" href="ASSET_BASEpermit-volume.css"><script type="module" src="ASSET_BASEpermit-volume.mjs"></script>
-<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=7"></script>{{VISIT_COUNTER}}</head>
-<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to results</a><header><a href="https://coolcode.ca/">← CoolCode</a><a id="volume-link" href="#permit-volume" hidden>Study permit volume</a></header><main id="main" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
+<link rel="stylesheet" href="ASSET_BASEcompare.css">
+<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=8"></script>{{VISIT_COUNTER}}</head>
+<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to results</a><header><a href="https://coolcode.ca/">← CoolCode</a><a id="countries-link" href="#compare" hidden>Compare countries</a><a id="volume-link" href="#permit-volume" hidden>Study permit volume</a></header><main id="main" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
 <section id="opening" class="surface"><h2>IRCC Processing Time History</h2>
 <p id="opening-status" role="status">Loading your selected timeline…</p>
 <p><a href="ASSET_BASErecords/">Browse published estimates by country without JavaScript</a></p></section>
@@ -59,6 +60,36 @@
   </div>
   <p class="muted">Source · Immigration, Refugees and Citizenship Canada, <a href="https://open.canada.ca/data/en/dataset/9b34e712-513f-44e9-babf-9df4f7256550">new study permit applications processed</a>. <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
 </section>
+<section id="compare" hidden aria-labelledby="pair-title">
+  <h2 id="pair-title" tabindex="-1">Compare countries on the same dates</h2>
+  <p>See how IRCC’s published estimates changed for one application type. Your own wait can differ.</p>
+  <div class="pair-fields">
+    <label>Application<select id="pair-program"></select></label>
+    <label>Earlier edition<select id="pair-from"></select></label>
+    <label>Later edition<select id="pair-to"></select></label>
+  </div>
+  <div id="pair-periods" hidden>
+    <button type="button" id="pair-previous">Previous edition</button>
+    <button type="button" id="pair-month">About 4 weeks</button>
+    <button type="button" id="pair-quarter">About 3 months</button>
+  </div>
+  <p id="pair-notice" role="status"></p>
+  <p id="pair-loading" role="status"></p>
+  <button id="pair-retry" type="button" hidden>Retry comparison</button>
+  <div id="pair-results" hidden>
+    <p class="pair-hint">Choose countries below. Select any estimate to see the saved record.</p>
+    <div id="pair-rows" aria-live="polite"></div>
+    <div class="pair-actions">
+      <select id="pair-add" aria-label="Add a country"></select>
+      <a id="pair-share">Link to this comparison</a>
+    </div>
+    <p id="pair-gap" hidden>Some estimates are missing. A change needs a duration on both dates.</p>
+    <section id="pair-record" class="surface" tabindex="-1" hidden></section>
+    <details id="pair-dates"><summary></summary><div id="pair-archive"></div></details>
+    <p class="muted">Each date uses the last saved copy of that IRCC edition. A week counts as seven days. A date without a saved edition is skipped.</p>
+  </div>
+  <nav aria-label="Other estimates"><a href="#estimates">← Single-country history</a><a href="ASSET_BASEreading-the-estimates/">How estimates work</a></nav>
+</section>
 <h1 id="heading">{{TITLE}}</h1>
 <form id="search" class="grid"><div><label for="program">Application</label><select id="program">PROGRAM_OPTIONS</select></div><div><label for="country">Applying from</label><select id="country">COUNTRY_OPTIONS</select></div></form>
 <section class="result" id="result" aria-live="polite"><p id="context">CONTEXT</p><h2 id="estimate">HEADLINE</h2><p id="issued">IRCC source edition ASOF</p><p class="caution">Your own wait can differ. <a href="ASSET_BASEreading-the-estimates/">How estimates work</a></p>
@@ -74,6 +105,7 @@
 <div id="compare-controls"><label for="edition">Compare the latest figure with an earlier IRCC edition</label><select id="edition"></select>
 <div class="shortcuts"><button type="button" id="previous">Previous estimate</button><button type="button" id="month">About four weeks earlier</button><button type="button" id="first">Earliest estimate</button></div>
 <p><a id="compare-link">Link to this edition against the latest</a> · <a id="show-record" href="#records">Show its saved row</a></p>
+<p><a id="extend-comparison" hidden>Compare countries on these two dates →</a></p>
 <small id="baseline-note" hidden>The linked edition is unavailable. Showing a different earlier edition.</small></div>
 <ul id="range" class="profile-summary"></ul>
 <small id="coverage"></small>

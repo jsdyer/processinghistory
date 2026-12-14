@@ -1,3 +1,4 @@
+import {compareCountries} from './compare.mjs';
 import {countryPicker} from './country-picker.mjs';
 import {observations} from './model.mjs?v=4';
 import {showInsights} from './insights.mjs';
@@ -258,7 +259,7 @@ async function change(pushAddress = false) {
     visible = 12;
     shown = {program, country};
     selected=null;
-    showInsights(rows,row=>{selected=row;drawTable();plot(rows);});
+    showInsights(rows,row=>{selected=row;extendComparison(row,latest);drawTable();plot(rows);});
     if(!selected){drawTable();plot(rows);}
     $('status').textContent = '';
   } catch {
@@ -294,4 +295,5 @@ new ResizeObserver(([entry])=>{
 }).observe($('plot'));
 selectionFromAddress();
 syncCountry();
+const extendComparison=compareCountries(historyData,presets);
 change();

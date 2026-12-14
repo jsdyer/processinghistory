@@ -17,6 +17,74 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_comparison(page, base):
+    link = '#compare?program=visitor-outside-canada&countries=IN,PH&from=2026-11-18&to=2026-12-09'
+    page.goto(base + link)
+    page.wait_for_selector('#pair-rows article')
+    assert page.is_hidden('#timeline')
+    assert page.locator('#pair-rows h3').all_text_contents() == ['5 days longer','6 days shorter']
+    assert page.locator('#pair-rows .pair-value').all_text_contents() == ['31 days','36 days','23 days','17 days']
+    for width in (320, 390, 1280):
+        page.set_viewport_size({'width':width,'height':820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('#pair-rows .pair-value').first.click()
+    assert '2026-11-19' in page.inner_text('#pair-record')
+    assert page.locator('#pair-record a').first.get_attribute('href').endswith('/visitor-outside-canada/IN.csv')
+    assert 'web.archive.org' in page.locator('#pair-record a').last.get_attribute('href')
+    page.click('#pair-record button')
+    assert page.locator('#pair-rows .pair-value').first.evaluate('e=>document.activeElement===e')
+    page.click('#pair-dates summary')
+    page.locator('#pair-archive .pair-value').first.click()
+    assert '33 days' in page.inner_text('#pair-record')
+    assert '2026-11-26' in page.inner_text('#pair-record')
+    assert 'canada.ca/' in page.locator('#pair-record a').last.get_attribute('href')
+    page.click('#pair-record button')
+    page.select_option('#pair-add','US')
+    page.select_option('#pair-add','GB')
+    page.wait_for_selector('#pair-rows article:nth-child(4)')
+    assert page.is_hidden('#pair-add')
+    url=page.get_attribute('#pair-share','href')
+    assert url==page.url and 'from=2026-11-18&to=2026-12-09' in url
+    page.reload()
+    page.wait_for_selector('#pair-rows article:nth-child(4)')
+    assert page.locator('#pair-rows select').evaluate_all('els=>els.map(e=>e.value)')==['IN','PH','US','GB']
+    page.click('button[aria-label="Remove United Kingdom"]')
+    page.wait_for_selector('#pair-add')
+    page.locator('#pair-rows select').last.select_option('KM')
+    page.wait_for_selector('#pair-gap')
+    assert page.locator('#pair-rows h3').last.inner_text()=='No comparison'
+    page.set_viewport_size({'width':320,'height':820})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.click('#pair-quarter')
+    assert page.input_value('#pair-from')=='2026-09-09'
+    page.click('#pair-previous')
+    assert page.input_value('#pair-from')=='2026-12-02'
+    assert page.is_hidden('#pair-dates')
+    page.select_option('#pair-program','study')
+    page.select_option('#pair-from','2026-11-18')
+    page.wait_for_selector('#pair-rows article')
+    assert page.locator('#pair-rows h3').first.inner_text()=='1 week shorter'
+    page.click('#countries-link')
+    page.wait_for_selector('#plot svg')
+    page.click('#first')
+    expected=page.input_value('#edition')
+    page.click('#extend-comparison')
+    page.wait_for_selector('#pair-rows article')
+    assert page.input_value('#pair-from')==expected
+    assert page.locator('#pair-rows select').first.input_value()==page.input_value('#country')
+    page.goto(base+link.replace('IN,PH','GB,GB').replace('2026-11-18','2036-11-18'))
+    page.wait_for_selector('#pair-rows article')
+    assert 'unavailable' in page.inner_text('#pair-notice')
+    page.route('**/series/PH.json',lambda route:route.abort())
+    page.goto(base+'?country=IN'+link)
+    page.wait_for_selector('#pair-retry')
+    assert not page.is_visible('#pair-results')
+    page.unroute('**/series/PH.json')
+    page.click('#pair-retry')
+    page.wait_for_selector('#pair-rows article')
+    assert page.locator('#pair-rows h3').first.inner_text()=='5 days longer'
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -207,6 +275,7 @@ def main():
                 page.wait_for_selector('#volume-bars svg')
                 assert page.input_value('#volume-first')=='2024'
                 assert page.input_value('#volume-second')=='2025'
+                check_comparison(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed for root, preset and mobile layout")
