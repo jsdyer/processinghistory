@@ -17,6 +17,50 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_filing(page, base):
+    page.goto(base+'?program=visitor-outside-canada&country=IN')
+    page.wait_for_selector('#filing-jump')
+    page.click('#filing-jump')
+    assert page.locator('#filing-date').evaluate('el=>el===document.activeElement')
+    requests=[]
+    def record(request):
+        requests.append(request.url)
+    page.on('request',record)
+    url=page.url
+    links=page.locator('a').evaluate_all('links=>links.map(a=>a.href)')
+    page.fill('#filing-date','2026-11-20')
+    assert '31 days' in page.inner_text('#filing-output')
+    assert 'Copy saved 1 day earlier' in page.inner_text('#filing-output')
+    assert 'Edition dated 2 days earlier' in page.inner_text('#filing-output')
+    assert url==page.url and links==page.locator('a').evaluate_all('links=>links.map(a=>a.href)')
+    assert not any('2026-11-20' in value for value in requests)
+    assert not page.evaluate("JSON.stringify([localStorage, sessionStorage]).includes('2026-11-20')")
+    page.click('#filing-output button')
+    assert '2026-11-19' in page.locator('#records tr:focus').inner_text()
+    assert page.url==url
+    page.locator('#inventory summary').click()
+    assert '263,000' in page.inner_text('#inventory-list')
+    for width in (320,390,1280):
+        page.set_viewport_size({'width':width,'height':820})
+        assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+    page.select_option('#program','study')
+    page.wait_for_function("document.querySelector('#filing-context').textContent.includes('Study permit')")
+    assert '18,200' in page.inner_text('#inventory-list')
+    assert '2026-11-20' not in page.url and page.input_value('#filing-date')=='2026-11-20'
+    page.fill('#filing-date','2016-02-01')
+    assert 'No capture on or before' in page.inner_text('#filing-output')
+    page.fill('#filing-date','2099-01-01')
+    assert 'up to today' in page.inner_text('#filing-output')
+    page.click('#filing-clear')
+    assert not page.inner_text('#filing-output') and page.input_value('#filing-date')==''
+    page.fill('#filing-date','2026-11-20')
+    page.reload()
+    page.wait_for_selector('#filing-date')
+    assert page.input_value('#filing-date')==''
+    assert not any('2026-11-20' in value for value in requests)
+    page.remove_listener('request',record)
+
+
 def check_comparison(page, base):
     link = '#compare?program=visitor-outside-canada&countries=IN,PH&from=2026-11-18&to=2026-12-09'
     page.goto(base + link)
@@ -293,6 +337,7 @@ def main():
                 page.wait_for_selector('#volume-bars svg')
                 assert page.input_value('#volume-first')=='2024'
                 assert page.input_value('#volume-second')=='2025'
+                check_filing(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_comparison(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert not errors, errors
                 browser.close()

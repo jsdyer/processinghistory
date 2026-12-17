@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 from search_metadata import add_search_metadata
 import employer_fees
 import reading
+import inventory
 from country_guides import build_country, directory, page
 from collect import OFFICIAL,PROGRAMS,read_json,write_json,check_index
 
@@ -51,6 +52,8 @@ def render_views(stage,template,tool):
     snapshots.sort(key=lambda s:s['observedAt'])
     index['programStats'] = check_index(index, snapshots)
     write_json(raw/'index.json', index)
+    inventories=inventory.reviewed(read_json(raw/inventory.OUTPUT,None))
+    template=template.replace('PROGRAM_INVENTORIES',escape(json.dumps(inventories,separators=(',',':')),quote=True))
     examples=read_json(stage/'examples.json',[])
     catalog=defaultdict(dict)
     # Store provenance once per capture and values once per country. One lookup

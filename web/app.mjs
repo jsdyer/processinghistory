@@ -1,3 +1,4 @@
+import {filingPanel} from './filing.mjs';
 import {compareCountries} from './compare.mjs?v=2';
 import {countryPicker} from './country-picker.mjs';
 import {observations, chartWindow, readable} from './model.mjs?v=5';
@@ -42,6 +43,17 @@ function historyData(path) {
   }
   return cache.get(path);
 }
+const showFiling=filingPanel(record=>{
+  const index=rows.indexOf(record);
+  if (index<0) return;
+  visible=Math.max(visible,rows.length-index);
+  drawTable();
+  // Keep the private selection separate from the shareable edition picker.
+  const target=$('records').children[rows.length-1-index];
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center'});
+});
 let seq=0,rows=[],visible=12;
 function drawTable(){
   $('records').replaceChildren(...rows.slice(-visible).reverse().map(r=>{
@@ -297,6 +309,7 @@ async function change(pushAddress = false) {
   $('result').setAttribute('aria-busy', 'true');
   if (shown?.program !== program || shown?.country !== country) {
     shown = null;
+    showFiling([]);
     rows = [];
     inspectedDate=null;
     selected=null;
@@ -324,6 +337,7 @@ async function change(pushAddress = false) {
     $('issued').replaceChildren('IRCC estimate · '+readable(latest.issued)+' ',checked);
     visible = 12;
     shown = {program, country};
+    showFiling(rows,program,view.context);
     selected=null;
     clearComparison();
     showInsights(rows,row=>markComparison(row,latest));
