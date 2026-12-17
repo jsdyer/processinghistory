@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from collect import PROGRAMS
-from country_guides import build_country, directory, difference, editions, four_weeks_before
+from country_guides import program_card, build_country, directory, difference, editions, four_weeks_before
 
 TOOL = {'id': 'processinghistory', 'url': '/processinghistory/', 'source': 'https://github.com/jsdyer/processinghistory'}
 
@@ -27,6 +27,13 @@ class CountryGuides(unittest.TestCase):
         self.assertIn('9 days longer', difference('30 days', '3 weeks'))
         self.assertIn('2 weeks shorter', difference('1 week', '3 weeks'))
         self.assertIsNone(difference('No processing time available', '3 days'))
+
+    def test_last_duration_keeps_its_own_evidence_even_after_a_long_gap(self):
+        rows = [dict(row('2022-02-01', '3 weeks'), evidence='https://example.ca/earlier')]
+        rows.extend(row('2026-12-0'+str(i), None) for i in range(1, 6))
+        result = program_card('study', 'AA', rows, editions(rows))
+        self.assertIn('3 weeks', result)
+        self.assertIn('https://example.ca/earlier', result)
 
     def test_keep_withdrawn_profiles_exclude_thin_series_and_only_index_active(self):
         with tempfile.TemporaryDirectory() as directory_name:

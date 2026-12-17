@@ -1,4 +1,4 @@
-import {editionStats,difference} from './model.mjs?v=4';
+import {difference} from './model.mjs?v=7';
 const get=id=>document.getElementById(id);
 function node(tag,label) {
   const el=document.createElement(tag);
@@ -11,8 +11,8 @@ function citation(row) {
   link.title='Source observed '+row.date+' UTC';
   return link;
 }
-export function showInsights(rows,mark) {
-  const {usable,current,prior,month,low,high}=editionStats(rows);
+export function showInsights(stats,mark) {
+  const {usable,current,prior,month,low,high}=stats;
   const box=get('insights'),selector=get('edition'),controls=get('compare-controls');
   box.hidden=false;
   controls.hidden=!prior.length;

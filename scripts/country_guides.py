@@ -93,12 +93,13 @@ def program_card(program, code, rows, timeline):
                     + (escape(summary) if summary else 'A numerical change requires a duration in both editions.') + '</p>')
     elif days(current) is not None:
         body.append('<p>The archive has no dated edition four to six weeks earlier for this comparison.</p>')
+    sample = {r['issued']: r for r in timeline[-3:]}
     if days(current) is None:
         numbered = next((r for r in reversed(timeline) if days(r['label']) is not None), None)
         if numbered:
+            sample[numbered['issued']] = numbered
             body.append(f'<p>The last dated estimate retained for this application was {escape(numbered["label"])} '
                         f'in the {escape(numbered["issued"])} edition.</p>')
-    sample = {r['issued']: r for r in timeline[-3:]}
     if previous:
         sample[previous['issued']] = previous
     if sample:

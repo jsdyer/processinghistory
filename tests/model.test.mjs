@@ -35,3 +35,13 @@ test('time windows count calendar days ending on the last capture, including gap
   assert.equal(readable('2026-12-09'),'Dec 9, 2026');
   assert.equal(readable('Unavailable'),'Undated');
 });
+
+test('missing estimate links only to the last dated figure still supported by its edition',()=>{
+  const old=row('2025-10-01','6 weeks');
+  const removed=[row('2025-11-01','2 weeks'),row('2025-11-01','No processing time available')];
+  assert.equal(editionStats([old,...removed]).historical,old);
+  assert.equal(editionStats(removed).historical,null);
+  assert.equal(editionStats([old]).historical,null);
+  assert.equal(editionStats([old,row('Unavailable','2 days')]).historical,null);
+  assert.equal(editionStats([row('Unavailable','2 days'),...removed]).historical,null);
+});

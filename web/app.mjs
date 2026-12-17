@@ -1,9 +1,9 @@
 import {filingPanel} from './filing.mjs?v=2';
 import {compareCountries} from './compare.mjs?v=2';
 import {countryPicker} from './country-picker.mjs';
-import {observations, chartWindow, readable} from './model.mjs?v=6';
+import {observations, chartWindow, readable, editionStats} from './model.mjs?v=7';
 import {changeLabel} from './compare-model.mjs';
-import {showInsights} from './insights.mjs';
+import {showInsights} from './insights.mjs?v=2';
 const $=id=>document.getElementById(id), base=new URL('.',import.meta.url);
 // The active URL can switch between a preset subdirectory and the root.
 for (const guide of document.querySelectorAll('a[href$="/reading-the-estimates/"]')) {
@@ -43,7 +43,7 @@ function historyData(path) {
   }
   return cache.get(path);
 }
-const showFiling=filingPanel(record=>{
+function revealRecord(record) {
   const index=rows.indexOf(record);
   if (index<0) return;
   visible=Math.max(visible,rows.length-index);
@@ -53,7 +53,8 @@ const showFiling=filingPanel(record=>{
   target.tabIndex=-1;
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'center'});
-});
+}
+const showFiling=filingPanel(revealRecord);
 let seq=0,rows=[],visible=12;
 function drawTable(){
   $('records').replaceChildren(...rows.slice(-visible).reverse().map(r=>{
@@ -87,6 +88,8 @@ function clearComparison() {
     $(id).textContent='';
     $(id).hidden=true;
   }
+  $('before').onclick=null;
+  $('archive-note').hidden=true;
   $('extend-comparison').hidden=true;
 }
 function markComparison(row,latest) {
@@ -340,11 +343,23 @@ async function change(pushAddress = false) {
     showFiling(rows,program,view.context,country);
     selected=null;
     clearComparison();
-    showInsights(rows,row=>markComparison(row,latest));
+    const stats=editionStats(rows);
+    showInsights(stats,row=>markComparison(row,latest));
     if(!selected){
-      $('before').textContent=latest.day===null?'No duration in this edition. See earlier records →':'No earlier dated estimate to compare.';
-      $('before').href='#observations';
-      $('before').hidden=false;
+      const last=stats.historical;
+      const note=$('archive-note');
+      note.hidden=false;
+      if(last) {
+        note.textContent='Historical estimate only';
+        const link=$('before');
+        link.textContent=last.label+' on '+readable(last.issued)+' · Show saved row →';
+        link.href='#observations';
+        link.onclick=event=>{event.preventDefault();revealRecord(last);};
+        link.hidden=false;
+      } else {
+        note.textContent=latest.day===null?'No dated estimate in this archive for this selection.':
+          'No earlier dated estimate to compare.';
+      }
       drawTable();drawChart();
     } else $('before').href='#insights';
     $('status').textContent = '';

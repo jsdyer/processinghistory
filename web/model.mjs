@@ -18,7 +18,10 @@ export function editionStats(rows) {
   const prior=current?usable.filter(r=>r.issued<current.issued):[];
   const lag=r=>(Date.parse(current.issued)-Date.parse(r.issued))/86400000;
   const month=prior.findLast(r=>lag(r)>=28&&lag(r)<=42);
-  return {usable,current,prior,month,
+  // Earlier numeric editions stay useful even when the current copy has
+  // no estimate. Never reinstate a figure superseded on the same date.
+  const historical=!current && latest?.day===null ? usable.at(-1) ?? null : null;
+  return {usable,current,prior,month,historical,
     low:usable.reduce((a,r)=>!a||r.day<=a.day?r:a,null),
     high:usable.reduce((a,r)=>!a||r.day>=a.day?r:a,null)};
 }

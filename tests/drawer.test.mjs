@@ -1,9 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {series} from '../web/drawer.mjs';
-const hash = 'a'.repeat(64);
+import {createHash} from 'node:crypto';
+const source='https://example.com/edition';
+const rows=[{id:'ABC',value:0,name:'A'}];
+const hash = createHash('sha256').update(JSON.stringify([rows,source])).digest('hex');
 const index = {checked:'2026-01-02T00:00:00Z',latest:{'2025-01':{file:'2020s.json',hash,count:1}}};
-const record = {period:'2025-01',hash,rows:[{id:'ABC',value:0,name:'A'}]};
+const record = {period:'2025-01',hash,source,rows};
 test('use the indexed edition only and retain true zeroes', async () => {
   const read = async file => file==='index.json' ? index : [record,{...record,hash:'b'.repeat(64),rows:[]}];
   const result = await series(read,()=>true);
@@ -52,4 +55,23 @@ test('permit volume sends only the chosen national month pair, earliest first',(
   for (const args of [[2025,'2025',1],[2023,2025,0],[2023,'invalid',1],[2023,2025,13]]) {
     assert.throws(()=>drawerLink(...args));
   }
+});
+
+test('a saved month cannot disappear or silently acquire a second record',async()=>{
+  const read=file=>file==='index.json'?index:[record];
+  const saved=await series(read,()=>true);
+  const wrong=structuredClone(index);
+  wrong.latest['2025-01'].count=2;
+  await assert.rejects(series(()=>wrong,()=>true,saved),/Incomplete edition/);
+  saved.rows['2024-12']={ABC:7};
+  await assert.rejects(series(read,()=>true,saved),/Incomplete or older/);
+  await assert.rejects(series(read,()=>true,saved,false),/Incomplete or older/);
+});
+test('a copied hash does not prove the year file still contains the right value',async()=>{
+  const changed={...record,rows:[{...rows[0],value:99}]};
+  const read=file=>file==='index.json'?index:[changed];
+  await assert.rejects(series(read,()=>true),/Invalid edition contents/);
+  const saved=await series(file=>file==='index.json'?index:[record],()=>true);
+  await assert.rejects(series(read,()=>true,saved,false),/Invalid edition contents/);
+  await assert.rejects(series(read,()=>false,saved),/Invalid row/);
 });

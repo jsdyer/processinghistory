@@ -1,4 +1,4 @@
-import {drawer} from './drawer.mjs';
+import {drawer} from './drawer.mjs?v=2';
 import {breakdown, sources, valid, drawerLink} from './model-drawer.mjs?v=2';
 
 const $ = id => document.getElementById(id);
@@ -22,7 +22,7 @@ function cell(tr, value, max) {
   item.append(svg);
 }
 
-function render() {
+function render(requestedMonth=null) {
   const a = first.value, b = second.value;
   selected = [a,b];
   const result = breakdown(data.rows,a,b);
@@ -50,19 +50,29 @@ function render() {
     return tr;
   }));
   const detail=$('detail-month');
-  const saved=detail.value;
+  const saved=requestedMonth ?? detail.value;
+  const share=new URL('./#permit-volume?a='+a+'&b='+b,import.meta.url);
+  $('volume-share').href=share;
+  const matched=common.some(r=>String(r.month)===saved);
+  if (requestedMonth!==null && !matched)
+    $('volume-status').textContent='The linked month is unavailable for these years. Check the shared months below.';
   $('volume-detail').hidden=!common.length;
   detail.replaceChildren(...common.map(r=>new Option(months[r.month-1], String(r.month))));
   if(common.length) {
-    detail.value=common.some(r=>String(r.month)===saved)?saved:String(common.at(-1).month);
-    detail.onchange=()=>{
+    detail.value=matched?saved:String(common.at(-1).month);
+    function selectMonth() {
       const month=Number(detail.value);
       $('detail-link').href=drawerLink(a,b,month);
       $('detail-link').textContent='Open '+months[month-1]+' '+[a,b].sort().join(' and ')+' →';
+      $('volume-share').href=share.href+'&month='+month;
+    }
+    detail.onchange=()=>{
+      $('volume-status').textContent='';
+      selectMonth();
+      history.replaceState(history.state,'',$('volume-share').hash);
     };
-    detail.onchange();
+    selectMonth();
   }
-  $('volume-share').href = new URL('./#permit-volume?a='+a+'&b='+b,import.meta.url);
 }
 
 async function view() {
@@ -87,7 +97,7 @@ async function view() {
     second.value = available ? b : years[1];
     $('volume-status').textContent = available ? '' : 'This pair is unavailable. Showing the latest two years.';
     $('volume-checked').textContent = data.origin+' · checked '+data.checked.slice(0,10)+' · records through '+Object.keys(data.rows).sort().at(-1)+'.';
-    render();
+    render(available ? queryYears.get('month') : null);
     $('volume-comparison').hidden = false;
   } catch {
     $('volume-status').textContent = 'A monthly comparison is unavailable. Open the source below or return to processing times.';

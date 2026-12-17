@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import csv
+import json
 import os
 import shutil
 import tempfile
@@ -16,6 +17,37 @@ ROOT = Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def check_historical(page, base):
+    series=ROOT/'dist/series'
+    archive=json.loads((series/'provenance.json').read_text())
+    for file in sorted(series.glob('??.json')):
+        values=json.loads(file.read_text())['visitor-outside-canada']
+        issued={a['issued']['visitor-outside-canada']:i for i,a in enumerate(archive) if a['issued']['visitor-outside-canada']}
+        dated=[(date,i) for date,i in issued.items() if (values[i] or '')[:1].isdigit()]
+        if not dated or (values[-1] or '')[:1].isdigit():
+            continue
+        date,ix=max(dated)
+        if ix<len(values)-12:
+            break
+    else:
+        raise AssertionError('No long historical gap left in visitor records. Review the fixture.')
+    page.goto(base+'?program=visitor-outside-canada&country='+file.stem)
+    page.wait_for_selector('#result[aria-busy=false] #before')
+    assert 'Historical estimate only' in page.inner_text('#archive-note')
+    assert page.locator('#movement').is_hidden()
+    assert page.locator('#records tr').count()==12
+    assert not page.inner_text('#estimate')[0].isdigit()
+    page.click('#before')
+    saved=page.locator('#records tr:focus')
+    assert saved.locator('td').nth(1).inner_text()==date
+    assert saved.locator('td').nth(2).inner_text()==values[ix]
+    assert saved.locator('a').get_attribute('href')==archive[ix]['evidence']
+    choose_country(page,'IN')
+    page.wait_for_selector('#result[aria-busy=false] #movement')
+    assert page.locator('#archive-note').is_hidden()
+    assert page.locator('#before').get_attribute('href')=='#insights'
 
 
 def check_filing(page, base):
@@ -374,7 +406,16 @@ def main():
                 assert page.locator('#volume-bars svg').count()==24
                 page.select_option('#detail-month','3')
                 assert page.get_attribute('#detail-link','href')=='/datadrawer/?drawer=castudypermits&id=processed&from=2023-03&to=2025-03#explore'
-                assert 'a=2025&b=2023' in page.locator('#volume-share').get_attribute('href')
+                shared=page.locator('#volume-share').get_attribute('href')
+                assert 'a=2025&b=2023&month=3' in shared and 'month=3' in page.url
+                linked=browser.new_page()
+                linked.goto(shared)
+                linked.wait_for_selector('#volume-bars svg')
+                assert linked.input_value('#detail-month')=='3'
+                assert linked.get_attribute('#detail-link','href')==page.get_attribute('#detail-link','href')
+                linked.goto(shared.replace('month=3','month=17'))
+                linked.wait_for_function("document.querySelector('#volume-status').innerText.includes('linked month is unavailable')")
+                linked.close()
                 for width in (320,390,1280):
                     page.set_viewport_size({'width':width,'height':844})
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -387,6 +428,7 @@ def main():
                 page.wait_for_selector('#volume-bars svg')
                 assert page.input_value('#volume-first')=='2024'
                 assert page.input_value('#volume-second')=='2025'
+                check_historical(page, f'http://127.0.0.1:{server.server_port}/example-tool/')
                 check_filing(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_comparison(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert not errors, errors
