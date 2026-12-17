@@ -89,12 +89,26 @@ def check_index(index, snapshots):
     if not snapshots or index['captureCount'] != len(snapshots):
         raise ValueError('Capture index disagrees with history')
     last = ''
+    editions = {}
     for snap in snapshots:
         observed = snap['observedAt']
+        # Ordering the archive by unvalidated timestamp strings can give a
+        # private date lookup a later copy. All saved observations are UTC.
+        parsed = datetime.strptime(observed, '%Y-%m-%dT%H:%M:%SZ')
+        if parsed.strftime('%Y-%m-%dT%H:%M:%SZ') != observed:
+            raise ValueError('Expected canonical UTC capture timestamp')
         if observed <= last or not re.fullmatch('[0-9a-f]{64}', snap['sha256']):
             raise ValueError('Invalid archive order or source fingerprint')
         last = observed
         stats = program_stats(snap)
+        for name, record in stats.items():
+            issued = record['issued']
+            if issued is None:
+                continue
+            if (not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', issued)
+                    or issued < editions.get(name, '')):
+                raise ValueError(f'Invalid or older archived edition for {name}')
+            editions[name] = issued
     if (index['latestObservedAt'] != last or index['checkedAt'] < last
             or index['latestHash'] != snapshots[-1]['sha256']
             or index['latestSourceDate'] != stats['visitor-outside-canada']['issued']

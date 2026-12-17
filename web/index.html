@@ -23,8 +23,8 @@
 </script>
 <link rel="stylesheet" href="ASSET_BASEpermit-volume.css"><script type="module" src="ASSET_BASEpermit-volume.mjs?v=2"></script>
 <link rel="stylesheet" href="ASSET_BASEcompare.css">
-<link rel="stylesheet" href="ASSET_BASEfiling.css">
-<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=10"></script>{{VISIT_COUNTER}}</head>
+<link rel="stylesheet" href="ASSET_BASEfiling.css?v=2">
+<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=11"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to results</a><header><a href="https://coolcode.ca/">← CoolCode</a><a id="countries-link" href="#compare" hidden>Compare countries</a><a id="volume-link" href="#permit-volume" hidden>Study permit volume</a></header><main id="main" data-hashes="SERIES_HASHES" data-checked="CHECK_DATE" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
 <section id="opening" class="surface"><h2>IRCC Processing Time History</h2>
 <p id="opening-status" role="status">Loading your selected timeline…</p>
@@ -113,13 +113,25 @@
 </section>
 <section id="filing" class="surface" aria-labelledby="filing-title" data-inventory="PROGRAM_INVENTORIES" hidden>
   <h2 id="filing-title">What did IRCC show when I applied?</h2>
-  <p id="filing-context"></p>
+  <div class="filing-query"><p id="filing-context"></p><a href="#search">Change application or country</a></div>
   <div class="filing-tools">
     <label>Application date<input id="filing-date" type="date" autocomplete="off" aria-describedby="filing-help"></label>
+    <button type="button" id="filing-example" hidden></button>
     <button type="button" id="filing-clear" hidden>Clear date</button>
     <p id="filing-help">Your date stays in this tab. We use the last copy saved on or before that day in UTC.</p>
   </div>
+  <div id="filing-same" hidden>
+    <p id="filing-time"></p>
+    <label><input type="checkbox" id="filing-before" autocomplete="off"> Use the last copy before that day instead</label>
+  </div>
   <div id="filing-output" role="status" aria-live="polite"></div>
+  <div id="filing-trail" hidden>
+    <h3>How the estimate changed</h3>
+    <p id="trail-summary"></p>
+    <ol id="trail-list" tabindex="0" aria-label="Saved copies in date order"></ol>
+    <button id="trail-csv" type="button">Download these copies (CSV)</button>
+    <small>Public records only. The first record may suggest when you applied.</small>
+  </div>
   <details><summary>What can change between estimates?</summary>
     <p>Different cases finish each week. IRCC can also correct an earlier figure. IRCC’s historical measure for temporary residence looks at how long 80% of applications took over the previous 8 to 16 weeks. Forecasts use expected processing capacity and the queue. A change in method can make two editions hard to compare. The archive does not identify the method for every date.</p>
     <a href="ASSET_BASEreading-the-estimates/">How IRCC estimates work</a> · <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html" referrerpolicy="no-referrer">Check the current IRCC method</a>

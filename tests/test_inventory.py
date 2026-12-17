@@ -22,6 +22,10 @@ class InventoryTests(unittest.TestCase):
         row = inventory.extract(example(),'2026-02-28')
         self.assertEqual(row['counts'],{'visitor-outside-canada':900,'supervisa':200,'study':350,'work':400})
         self.assertEqual(row['trvTotal'],1100)
+        alternative=example().replace(b'Sub-category',b'Sub-Category')
+        self.assertEqual(inventory.extract(alternative,'2026-02-28'),row)
+        with self.assertRaises(ValueError):
+            inventory.extract(alternative.replace(b'Sub-Category',b'Sub-Category estimate'),'2026-02-28')
 
     def test_reject_wrong_date_missing_header_bad_width_and_inconsistent_totals(self):
         for key,value in [(b'February',b'March'),(b'Processing Inventory',b'Decisions'),
@@ -32,6 +36,9 @@ class InventoryTests(unittest.TestCase):
     def test_published_inventory_is_program_specific_and_explicitly_dated(self):
         snapshots=json.loads((inventory.DATA/inventory.OUTPUT).read_text())
         inventory.reviewed(snapshots)
+        by_date={row['asOf']:row['counts'] for row in snapshots}
+        self.assertEqual(by_date['2025-08-31'],{'work':29900,'study':28200,'supervisa':30600,'visitor-outside-canada':329000})
+        self.assertEqual(by_date['2025-11-30'],{'work':27800,'study':26500,'supervisa':33700,'visitor-outside-canada':278100})
         self.assertEqual(snapshots[-1]['counts']['study'],18200)
         self.assertEqual(snapshots[-1]['counts']['visitor-outside-canada'],263000)
         with self.assertRaises(ValueError):

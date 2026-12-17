@@ -1,7 +1,7 @@
-import {filingPanel} from './filing.mjs';
+import {filingPanel} from './filing.mjs?v=2';
 import {compareCountries} from './compare.mjs?v=2';
 import {countryPicker} from './country-picker.mjs';
-import {observations, chartWindow, readable} from './model.mjs?v=5';
+import {observations, chartWindow, readable} from './model.mjs?v=6';
 import {changeLabel} from './compare-model.mjs';
 import {showInsights} from './insights.mjs';
 const $=id=>document.getElementById(id), base=new URL('.',import.meta.url);
@@ -337,7 +337,7 @@ async function change(pushAddress = false) {
     $('issued').replaceChildren('IRCC estimate · '+readable(latest.issued)+' ',checked);
     visible = 12;
     shown = {program, country};
-    showFiling(rows,program,view.context);
+    showFiling(rows,program,view.context,country);
     selected=null;
     clearComparison();
     showInsights(rows,row=>markComparison(row,latest));

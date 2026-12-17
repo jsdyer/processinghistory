@@ -75,6 +75,27 @@ class CaptureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_index(index,[snap])
 
+    def test_each_archived_program_respects_order_even_across_undated_copies(self):
+        first=self.capture(self.source())
+        middle=self.capture(self.source())
+        middle['observedAt']='2018-09-10T00:00:00Z'
+        middle['programs']['work']['issued']=None
+        last=self.capture(self.source())
+        last['observedAt']='2018-09-11T00:00:00Z'
+        info=program_stats(last)
+        index=dict(checkedAt=last['observedAt'],latestObservedAt=last['observedAt'],
+                   latestSourceDate='2018-09-04',latestHash=last['sha256'],
+                   captureCount=3,seriesCount=sum(p['rows'] for p in info.values()))
+        self.assertEqual(check_index(index,[first,middle,last]),info)
+        for date in ('2018-09-03','2018-9-04',''):
+            last['programs']['work']['issued']=date
+            with self.subTest(date=date), self.assertRaises(ValueError):
+                check_index(index,[first,middle,last])
+        last['programs']['work']['issued']='2018-09-04'
+        for stamp in ('2018-09-10T0:00:00Z','2018-09-10T25:00:00Z','2018-09-10T11:00:00'):
+            with self.subTest(stamp=stamp), self.assertRaises(ValueError):
+                check_index(index,[first,dict(middle,observedAt=stamp),last])
+
     def test_same_edition_can_revert_to_an_earlier_value(self):
         data=self.source()
         data['work']['IN']='2 days'

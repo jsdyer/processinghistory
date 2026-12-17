@@ -4,7 +4,7 @@ export function days(label) {
 }
 export function observations(values,provenance,program) {
   if(values.length!==provenance.length)throw new Error('Archive and source index differ in length.');
-  return values.map((label,i)=>({label:label??'No row in this capture',day:days(label),date:provenance[i].observed.slice(0,10),issued:provenance[i].issued[program]??'Unavailable',source:provenance[i].evidence}));
+  return values.map((label,i)=>({label:label??'No row in this capture',day:days(label),date:provenance[i].observed.slice(0,10),observed:provenance[i].observed,hash:provenance[i].hash,issued:provenance[i].issued[program]??'Unavailable',source:provenance[i].evidence}));
 }
 
 // One retained observation per dated IRCC edition. A later correction wins,

@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import csv
 import os
 import shutil
 import tempfile
@@ -28,6 +29,11 @@ def check_filing(page, base):
     page.on('request',record)
     url=page.url
     links=page.locator('a').evaluate_all('links=>links.map(a=>a.href)')
+    page.click('#filing-example')
+    assert page.input_value('#filing-date') and page.is_visible('#filing-trail')
+    assert page.is_hidden('#filing-example')
+    page.click('#filing-clear')
+    assert page.is_visible('#filing-example')
     page.fill('#filing-date','2026-11-20')
     assert '31 days' in page.inner_text('#filing-output')
     assert 'Copy saved 1 day earlier' in page.inner_text('#filing-output')
@@ -35,11 +41,43 @@ def check_filing(page, base):
     assert url==page.url and links==page.locator('a').evaluate_all('links=>links.map(a=>a.href)')
     assert not any('2026-11-20' in value for value in requests)
     assert not page.evaluate("JSON.stringify([localStorage, sessionStorage]).includes('2026-11-20')")
+    source=ROOT/'dist/series/visitor-outside-canada/IN.csv'
+    with source.open(newline='',encoding='utf8') as file:
+        header,*copies=csv.reader(file)
+    first=next(i for i,row in enumerate(copies) if row[3].startswith('2026-11-19'))
+    assert page.locator('#trail-list li').count()==len(copies)-first
+    assert page.locator('#trail-list strong').all_text_contents()[:4]==['31 days','33 days','34 days','36 days']
+    assert '2 days longer' in page.inner_text('#trail-list')
+    with page.expect_download() as download:
+        page.click('#trail-csv')
+    assert download.value.suggested_filename=='ircc-visitor-outside-canada-IN.csv'
+    with download.value.path().open(newline='',encoding='utf8') as file:
+        assert list(csv.reader(file))==[header,*copies[first:]]
+    assert not page.is_visible('#filing-same')
+    page.fill('#filing-date','2026-11-26')
+    assert '06:45:21 UTC' in page.inner_text('#filing-time')
+    assert page.locator('.filing-pair strong').first.inner_text()=='33 days'
+    page.check('#filing-before')
+    assert page.locator('.filing-pair strong').first.inner_text()=='31 days'
+    assert page.locator('#trail-list li').count()==len(copies)-first
+    page.fill('#filing-date','2018-09-09')
+    assert not page.is_checked('#filing-before')
+    assert '878 days between saved copies' in page.inner_text('#trail-list')
+    assert 'No edition date' in page.inner_text('#trail-list')
+    page.check('#filing-before')
+    assert 'No capture before that date' in page.inner_text('#filing-output')
+    assert page.is_hidden('#filing-trail') and page.locator('#trail-list li').count()==0
+    page.fill('#filing-date','2024-07-13')
+    assert 'dated duration is missing' in page.inner_text('#filing-output')
+    assert page.locator('#trail-list li').first.inner_text().endswith('No edition date')
+    page.fill('#filing-date','2026-11-20')
+    assert url==page.url and links==page.locator('a').evaluate_all('links=>links.map(a=>a.href)')
     page.click('#filing-output button')
     assert '2026-11-19' in page.locator('#records tr:focus').inner_text()
     assert page.url==url
     page.locator('#inventory summary').click()
-    assert '263,000' in page.inner_text('#inventory-list')
+    for expected in ('329,000','278,100','263,000'):
+        assert expected in page.inner_text('#inventory-list')
     for width in (320,390,1280):
         page.set_viewport_size({'width':width,'height':820})
         assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
@@ -53,12 +91,17 @@ def check_filing(page, base):
     assert 'up to today' in page.inner_text('#filing-output')
     page.click('#filing-clear')
     assert not page.inner_text('#filing-output') and page.input_value('#filing-date')==''
+    assert page.is_hidden('#filing-trail') and not page.inner_text('#trail-list')
+    assert page.locator('#trail-csv').evaluate('el=>el.onclick===null')
     page.fill('#filing-date','2026-11-20')
     page.reload()
     page.wait_for_selector('#filing-date')
     assert page.input_value('#filing-date')==''
     assert not any('2026-11-20' in value for value in requests)
     page.remove_listener('request',record)
+    page.goto(base+'?program=visitor-outside-canada&country=IN#filing')
+    page.wait_for_function('Math.abs(document.getElementById("filing").getBoundingClientRect().top)<40')
+    assert page.input_value('#filing-date')==''
 
 
 def check_comparison(page, base):

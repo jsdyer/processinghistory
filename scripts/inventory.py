@@ -11,12 +11,14 @@ from collect import DATA, PROGRAMS, fetch, source_date, write_json
 BASE = 'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/committees/'
 # Explicit editions. Refresh only after reviewing the definitions of all five rows.
 PACKAGES = {
+    '2025-08-31': 'cimm-oct-30-2025/master-data-sheet.html',
     '2025-09-30': 'cimm-dec-04-2025/master-data.html',
+    '2025-11-30': 'secd-feb-09-2026/master-data-sheet.html',
     '2026-01-31': 'cimm-mar-23-2026/comprehensive-data-package.html',
     '2026-02-28': 'cimm-apr-20-2026/comprehensive-data-package.html',
 }
 OUTPUT = 'program-inventory.json'
-REVIEWED = '1861442052fd4dc60c91fdeb0631d131f6630b6fd639c85bd726c7abd214e01e'
+REVIEWED = '06ffcccc4b9403d43af4519471bf7befc401119ba84ace9189ae8982a50d1b2c'
 
 
 class InventoryTable(HTMLParser):
@@ -72,7 +74,9 @@ def extract(raw, expected):
     for row in records:
         if not re.fullmatch(r'\d{1,3}(?:,\d{3})*', row[col]):
             raise ValueError('Malformed IRCC inventory count')
-        values[row[0]].append(int(row[col].replace(',', '')))
+        # August 2025 capitalized 'Category' in exactly this heading.
+        title = row[0].replace('Work Permit Total by Sub-Category', 'Work Permit Total by Sub-category')
+        values[title].append(int(row[col].replace(',', '')))
     # The TRV heading is repeated. Reconcile its subtotal and regular-visa
     # component against the distinct Super Visa line instead of taking row one.
     total, regular = values['Temporary Resident Visa']

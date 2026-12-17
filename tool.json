@@ -1,7 +1,7 @@
 {
   "id": "processinghistory",
   "title": "IRCC Processing Time History",
-  "description": "Compare Canadian visa and permit estimates by country and date. Explore national study permit volumes by month and compare temporary hiring fees.",
+  "description": "See the Canadian visa or permit estimate saved when you applied. Compare changes by country and download the history. Explore study permit volumes and hiring fees.",
   "category": "explorers",
   "tags": [
     "Canada",
@@ -14,6 +14,7 @@
     "wait times",
     "80th percentile",
     "processing history",
+    "application date",
     "study permits",
     "processing volumes"
   ],
@@ -24,7 +25,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Dated IRCC processing estimates, monthly study permit volumes via Data Drawer and separately reviewed hiring fees.",
+    "detail": "Dated IRCC estimates and national inventory snapshots, monthly study permit volumes via Data Drawer and reviewed hiring fees.",
     "cadence": "Daily"
   },
   "result_directory": {
