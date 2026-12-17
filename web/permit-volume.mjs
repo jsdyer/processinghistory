@@ -1,5 +1,5 @@
 import {drawer} from './drawer.mjs';
-import {breakdown, sources, valid} from './model-drawer.mjs';
+import {breakdown, sources, valid, drawerLink} from './model-drawer.mjs?v=2';
 
 const $ = id => document.getElementById(id);
 const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -49,6 +49,19 @@ function render() {
     tr.insertCell().textContent = (gap>0 ? '+' : '')+count(gap);
     return tr;
   }));
+  const detail=$('detail-month');
+  const saved=detail.value;
+  $('volume-detail').hidden=!common.length;
+  detail.replaceChildren(...common.map(r=>new Option(months[r.month-1], String(r.month))));
+  if(common.length) {
+    detail.value=common.some(r=>String(r.month)===saved)?saved:String(common.at(-1).month);
+    detail.onchange=()=>{
+      const month=Number(detail.value);
+      $('detail-link').href=drawerLink(a,b,month);
+      $('detail-link').textContent='Open '+months[month-1]+' '+[a,b].sort().join(' and ')+' →';
+    };
+    detail.onchange();
+  }
   $('volume-share').href = new URL('./#permit-volume?a='+a+'&b='+b,import.meta.url);
 }
 
@@ -61,9 +74,6 @@ async function view() {
   $('main').classList.toggle('show-volume',active);
   $('volumes').hidden = !active;
   if (!active) return;
-  const country = $('country').selectedOptions[0];
-  $('study-country').href = new URL('./?program=study&country='+encodeURIComponent(country.value),import.meta.url);
-  $('study-country').textContent = 'Study permit wait estimates · '+country.text;
   $('volume-status').textContent = 'Checking monthly records…';
   try {
     data ??= await drawer(sources[0],valid);

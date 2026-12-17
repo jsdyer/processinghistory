@@ -22,7 +22,7 @@ test('reject partial, stale or invalid releases',async () => {
 });
 
 import {readFileSync} from 'node:fs';
-import {breakdown,valid} from '../web/model-drawer.mjs';
+import {breakdown,valid,drawerLink} from '../web/model-drawer.mjs';
 test('shared months compare published zeroes, missing months stay missing',()=>{
   const rows={'2026-01':{processed:0},'2026-03':{processed:8},
     '2025-01':{processed:4},'2025-02':{processed:20},'2025-03':{processed:12}};
@@ -43,4 +43,13 @@ test('new years beyond the fallback require no configuration',()=>{
   const result=breakdown({...rows,'2050-01':{processed:5}},2050,2024);
   assert.equal(result.common.length,1);
   assert.equal(result.first,5);
+});
+
+test('permit volume sends only the chosen national month pair, earliest first',()=>{
+  const expected='/datadrawer/?drawer=castudypermits&id=processed&from=2023-03&to=2025-03#explore';
+  assert.equal(drawerLink('2025','2023',3),expected);
+  assert.equal(drawerLink(2023,2025,3),expected);
+  for (const args of [[2025,'2025',1],[2023,2025,0],[2023,'invalid',1],[2023,2025,13]]) {
+    assert.throws(()=>drawerLink(...args));
+  }
 });

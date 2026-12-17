@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {days,observations} from '../web/model.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {days,observations,chartWindow,readable} from '../web/model.mjs';
 test('discrete source units and absent values',()=>{assert.equal(days('3 weeks'),21);assert.equal(days('1 day'),1);assert.equal(days('No processing time available'),null);assert.equal(days(null),null);});
 test('preserves missing country row rather than zero',()=>{assert.equal(observations([null],[{issued:{},observed:'2021-01-20T00:00:00Z',evidence:'source'}],'work')[0].label,'No row in this capture');});
 
@@ -26,4 +26,12 @@ test('slower last ten move the average without moving decision 80',()=>{
   assert.equal(illustration(200).mean,42.5);
   assert.equal(illustration(200).threshold,40);
   assert.throws(()=>illustration(49));
+});
+
+test('time windows count calendar days ending on the last capture, including gaps',()=>{
+  const data=['2026-09-11','2026-09-12','2026-12-10'].map(date=>({date,issued:'2026-09-01'}));
+  assert.deepEqual(chartWindow(data,90),data.slice(1));
+  assert.deepEqual(chartWindow(data,0),data);
+  assert.equal(readable('2026-12-09'),'Dec 9, 2026');
+  assert.equal(readable('Unavailable'),'Undated');
 });

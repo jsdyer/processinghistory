@@ -71,6 +71,7 @@ def check_comparison(page, base):
     page.click('#extend-comparison')
     page.wait_for_selector('#pair-rows article')
     assert page.input_value('#pair-from')==expected
+    assert 'baseline='+expected in page.locator('#pair-rows article a').first.get_attribute('href')
     assert page.locator('#pair-rows select').first.input_value()==page.input_value('#country')
     page.goto(base+link.replace('IN,PH','GB,GB').replace('2026-11-18','2036-11-18'))
     page.wait_for_selector('#pair-rows article')
@@ -102,6 +103,14 @@ def main():
                 assert page.get_by_role("link", name="Find Express Entry cut-off scores and invitation counts").get_attribute("href") == "https://coolcode.ca/drawledger/rounds/"
                 page.locator("#records tr:nth-child(10)").wait_for()
                 page.locator('#edition').wait_for()
+                assert page.is_visible('#movement') and page.is_visible('#before')
+                assert page.get_attribute('#windows [data-span="90"]','aria-pressed') == 'true'
+                recent=page.locator('#plot circle').count()
+                page.click('#windows [data-span="365"]')
+                year=page.locator('#plot circle').count()
+                assert recent < year
+                page.click('#windows [data-span="90"]')
+                assert page.locator('#plot circle').count()==recent
                 for width in (320,390,1280):
                     page.set_viewport_size({'width':width,'height':844})
                     page.wait_for_selector('#plot svg')
@@ -110,7 +119,11 @@ def main():
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 page.set_viewport_size({'width':1280,'height':1000})
                 page.click('#first')
+                assert page.get_attribute('#windows [data-span="0"]','aria-pressed') == 'true'
+                assert page.locator('#plot circle').count()>year
                 baseline=page.input_value('#edition')
+                page.click('#before')
+                assert page.url.endswith('#insights') and page.input_value('#edition')==baseline
                 chart=page.locator('#plot svg')
                 chart.scroll_into_view_if_needed()
                 box=chart.bounding_box()
@@ -197,6 +210,9 @@ def main():
                 assert page.locator("#program").input_value() == "study"
                 assert page.locator("#country").input_value() == "PH"
                 assert page.locator('#standard-link').get_attribute('href')=='https://coolcode.ca/servicepromise/#service=cic.1428&standard=1714'
+                for level in ('Undergraduate','Graduate'):
+                    target=page.get_by_role('link',name=level+' tuition →',exact=True).get_attribute('href')
+                    assert target=='https://coolcode.ca/tuitiontrail/records/international/?place=Canada&level='+level
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -262,6 +278,8 @@ def main():
                 page.select_option('#volume-first','2025')
                 page.select_option('#volume-second','2023')
                 assert page.locator('#volume-bars svg').count()==24
+                page.select_option('#detail-month','3')
+                assert page.get_attribute('#detail-link','href')=='/datadrawer/?drawer=castudypermits&id=processed&from=2023-03&to=2025-03#explore'
                 assert 'a=2025&b=2023' in page.locator('#volume-share').get_attribute('href')
                 for width in (320,390,1280):
                     page.set_viewport_size({'width':width,'height':844})

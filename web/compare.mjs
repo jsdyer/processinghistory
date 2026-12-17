@@ -84,7 +84,12 @@ export function compareCountries(load, presets) {
       entry.append(make('small',readable(cell.date)),amount(code,cell));
       values.append(entry);
     }
-    const history=link('Full history for '+title(code),'?'+new URLSearchParams({program:program.value,country:code}));
+    const params=new URLSearchParams({program:program.value,country:code});
+    // The single-country chart always compares against its latest edition.
+    // Only offer a dated handoff when the endpoints really match.
+    const latest=last.date===later.options[0].value;
+    if (latest && change!=='No comparison') params.set('baseline',cells[0].date);
+    const history=link((latest?'Full history for ':'Latest estimate and history for ')+title(code),'?'+params);
     const changeText=make('h3',change);
     if (change==='No comparison') changeText.className='pair-missing';
     box.append(row,changeText,values,history);

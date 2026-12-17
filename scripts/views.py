@@ -1,5 +1,7 @@
 from collections import defaultdict
 import csv
+from base64 import b64encode
+from hashlib import sha256
 from datetime import datetime
 from email.utils import format_datetime
 from html import escape, unescape
@@ -11,7 +13,7 @@ from search_metadata import add_search_metadata
 import employer_fees
 import reading
 from country_guides import build_country, directory, page
-from collect import OFFICIAL,PROGRAMS,read_json,write_json
+from collect import OFFICIAL,PROGRAMS,read_json,write_json,check_index
 
 def option(k,v,selected):
     return f'<option value="{escape(k,quote=True)}"'+(' selected' if selected else '')+'>'+escape(v)+'</option>'
@@ -47,7 +49,8 @@ def render_views(stage,template,tool):
     snapshots=[]
     for path in sorted((raw/'history').glob('*.json')):snapshots.extend(read_json(path,[]))
     snapshots.sort(key=lambda s:s['observedAt'])
-    if len(snapshots)!=index['captureCount']:raise ValueError('Capture index disagrees with history')
+    index['programStats'] = check_index(index, snapshots)
+    write_json(raw/'index.json', index)
     examples=read_json(stage/'examples.json',[])
     catalog=defaultdict(dict)
     # Store provenance once per capture and values once per country. One lookup
@@ -83,6 +86,10 @@ def render_views(stage,template,tool):
          employer_fees.body(stage, {code:countries.get(code,code) for code in used}))
     page(stage, tool, reading.PATH, reading.TITLE, reading.DESCRIPTION, reading.body(examples, catalog, countries))
     directory(stage, tool, profiles, index['checkedAt'], [employer_fees.PATH, reading.PATH])
+    # Bind each page to the exact evidence and country files generated together.
+    # An older cached file can have the right length and still contain wrong rows.
+    integrity = {f.name: 'sha256-' + b64encode(sha256(f.read_bytes()).digest()).decode()
+                 for f in (stage/'series').glob('*.json')}
     profile_codes = {p['code'] for p in profiles}
     for slug,e in [('',examples[0]),*[(e['slug'],e) for e in examples]]:
         base='../' if slug else './';folder=stage/slug;folder.mkdir(exist_ok=True)
@@ -96,6 +103,8 @@ def render_views(stage,template,tool):
         program_options=''.join(option(k,v,k==program) for k,v in PROGRAMS.items())
         top=''.join(f'<tr><td>{r["observed"][:10]}</td><td>{escape(r["issued"] or "Unavailable")}</td><td>{escape(describe(r))}</td><td><a href="{escape(r["evidence"],quote=True)}">Source</a></td></tr>' for r in reversed(rows[-6:]))
         fields={'APP_TITLE':escape(tool['title'],quote=True),'APP_DESCRIPTION':escape(tool['description'],quote=True),'START_PROGRAM':program,'START_COUNTRY':code,'COUNTRY_OPTIONS':country_options,'PROGRAM_OPTIONS':program_options,'HEADLINE':escape(describe(latest)),'ASOF':escape(latest['issued'] or 'date unavailable'),'CONTEXT':escape(PROGRAMS[program]+' · '+countries[code]),'INITIAL_ROWS':top,'FIRST_DATE':provenance[0]['observed'][:10],'OBSERVATIONS':str(index['captureCount']),'CHECKED':escape(index['checkedAt']),'CSV_PATH':base+'series/'+program+'/'+code+'.csv','RSS_PATH':base+'series/'+program+'/'+code+'.rss','PRESET_LINKS':''.join(f'<a data-program="{escape(example["program"],quote=True)}" data-country="{escape(example["country"],quote=True)}" href="{base}{example["slug"]}/">{escape(example["title"])}</a>' for example in examples)}
+        fields['SERIES_HASHES'] = escape(json.dumps(integrity, separators=(',', ':')), quote=True)
+        fields['CHECK_DATE'] = index['checkedAt'][:10]
         fields['PROFILE_CODES'] = ' '.join(sorted(profile_codes))
         fields['PROFILE_PATH'] = base + ('records/' + code.lower() + '/' if code in profile_codes else 'records/')
         fields['PROFILE_LABEL'] = escape('Compare all four application types for ' + countries[code] if code in profile_codes else 'Browse country comparisons')

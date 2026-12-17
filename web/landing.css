@@ -35,3 +35,39 @@ main h1#heading {max-width:none;font-size:clamp(1.5rem,3.3vw,2.35rem)}
  #main {padding-top:.35rem}
  #context {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+
+/* The change badge and the orange point use the same IRCC editions. */
+#result .value-line,.chart-top,#windows{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+#result .value-line{gap:.4rem .7rem;margin:.15rem 0}
+#result .summary-side{min-width:0}
+#movement{background:#ffe1ad;color:#5b2a07;border-radius:.35rem;padding:.16rem .6rem;font-size:.92rem;font-weight:700}
+#issued{color:#c5e6df;font-size:.85rem}
+#issued span{display:inline-block}
+#before{font-weight:650}
+#result .caution{margin-top:.22rem}
+.chart-top{justify-content:space-between;margin-bottom:.4rem}
+#windows{gap:.17rem;padding:.18rem;background:#e3edeb;border-radius:.45rem}
+#windows button{min-height:36px;padding:.2rem .65rem;background:transparent;color:#114d46;font-size:.87rem;border:0}
+#windows button[aria-pressed=true]{background:#14564d;color:#fff}
+#windows button:disabled{color:#5b6868;cursor:default}
+#volume-detail{padding:.6rem 1rem;background:#e1f2ed;border-radius:.4rem}
+#detail-month{width:auto;margin:.25rem .6rem .25rem 0}
+#selection-warning{padding:.55rem .75rem;border-left:.3rem solid #b34c11;background:#ffedce}
+#insights{scroll-margin-top:1rem}
+@media(max-width:42rem){
+ #search{gap:.18rem;margin-bottom:.45rem}
+ #search .country-hint{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #search label[for=country-search]::after{content:' · Type to search';font-size:.8rem;font-weight:400;color:#405b59}
+ #result{padding:.55rem .75rem}
+ #result .summary-side{font-size:.88rem}
+ #before{display:inline-block;margin-top:.15rem}
+ #result .caution{font-size:.8rem}
+ #issued{font-size:.8rem}
+ #history-title{font-size:1rem;margin:0}
+ #windows{width:100%}
+ @media(max-width:23rem){#history-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+ #windows button{flex:auto}
+ #windows button{padding:.13rem .49rem}
+ .chart-top{gap:.25rem}
+ #movement{font-size:.84rem}
+}

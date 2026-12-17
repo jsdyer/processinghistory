@@ -21,6 +21,7 @@ def check_selection(page, base, program, country, check_exports=False):
         document.querySelector('#retry').hidden && document.querySelector('#csv').href.endsWith('/'+program+'/'+country+'.csv')""",
         arg=[program, country])
     assert page.input_value('#country-search') == name
+    assert page.locator('.caution a').evaluate('a=>a.href')==base+'reading-the-estimates/'
     # The established U.S. landing title uses the short form of IRCC's country name.
     heading_name = 'United States' if country == 'US' else name
     assert heading_name in page.locator('h1').inner_text()
@@ -45,6 +46,8 @@ def check_selection(page, base, program, country, check_exports=False):
             assert cols.nth(2).inner_text() == expected['published_value']
             assert cols.nth(3).locator('a').get_attribute('href') == expected['evidence_url']
         assert page.locator('#estimate').inner_text() == exported[-1]['published_value']
+        if page.is_visible('#windows'):
+            page.click('#windows [data-span="0"]')
         assert page.locator('svg circle').count() == sum(
             len(r['published_value'].split()) == 2 and r['published_value'].split()[0].isdigit()
             and r['published_value'].split()[1] in {'day','days','week','weeks'} for r in exported)
@@ -101,6 +104,19 @@ def verify(page, base):
     page.unroute('**/series/JP.json')
     page.get_by_role('button',name='Retry this selection').click()
     check_selection(page, base, visitor, 'JP', True)
+    # A valid response for the wrong country has identical keys and length.
+    # Its content digest must fail before any value can be displayed as Japan's.
+    alternate=page.request.get(base+'series/US.json')
+    page.route('**/series/JP.json',lambda route:route.fulfill(response=alternate))
+    page.goto(base+'?country=JP&program=work')
+    page.wait_for_selector('#retry')
+    assert page.inner_text('#estimate')=='History unavailable'
+    assert page.locator('#records tr, #plot circle').count()==0 and page.is_hidden('#movement')
+    page.unroute('**/series/JP.json')
+    page.click('#retry')
+    check_selection(page,base,'work','JP')
+    page.goto(base+'?country=ZZ&program=unknown')
+    page.wait_for_selector('#selection-warning')
     page.goto(base)
     page.locator('#records tr:nth-child(10)').wait_for()
     assert page.locator('h1').inner_text() == 'IRCC Processing Time History'

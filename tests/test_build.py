@@ -1,4 +1,6 @@
 import json
+from hashlib import sha256
+from base64 import b64encode
 from pathlib import Path
 import shutil
 import sys
@@ -43,6 +45,16 @@ class BuildTests(unittest.TestCase):
         self.assertIn('href="./style.css?v=6"', page)
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
+        site=self.root/"dist"
+        index=json.loads((site/'data/index.json').read_text())
+        stats=index['programStats']
+        self.assertEqual(set(stats),set(index['programs']))
+        self.assertEqual(index['seriesCount'],sum(p['rows'] for p in stats.values()))
+        for group in stats.values():
+            self.assertEqual(group['rows'],group['numbered']+group['unavailable'])
+        for path in (site/'series').glob('*.json'):
+            digest=b64encode(sha256(path.read_bytes()).digest()).decode()
+            self.assertIn(f'{path.name}&quot;:&quot;sha256-{digest}',page)
 
     def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
         for owner, slug, enabled in [

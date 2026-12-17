@@ -1,12 +1,29 @@
-import {compareCountries} from './compare.mjs';
+import {compareCountries} from './compare.mjs?v=2';
 import {countryPicker} from './country-picker.mjs';
-import {observations} from './model.mjs?v=4';
+import {observations, chartWindow, readable} from './model.mjs?v=5';
+import {changeLabel} from './compare-model.mjs';
 import {showInsights} from './insights.mjs';
 const $=id=>document.getElementById(id), base=new URL('.',import.meta.url);
-async function read(path){const r=await fetch(new URL(path,base));if(!r.ok)throw new Error('Could not load this history.');return r.json();}
+// The active URL can switch between a preset subdirectory and the root.
+for (const guide of document.querySelectorAll('a[href$="/reading-the-estimates/"]')) {
+  guide.href=new URL('reading-the-estimates/',base);
+}
+const hashes=JSON.parse($('main').dataset.hashes);
+async function read(path) {
+  // Reject mismatched country or provenance files even if the lengths agree.
+  const integrity=hashes[path.split('/').at(-1)];
+  if (!integrity) throw new Error('Unknown archive file.');
+  const r=await fetch(new URL(path,base),{integrity,cache:'no-cache'});
+  if(!r.ok)throw new Error('Could not load this history.');
+  return r.json();
+}
 const profileCodes = new Set($('main').dataset.countryProfiles.split(' '));
 $('all-profiles').href = new URL('records/', base);
 function showCountryProfile(country) {
+  const study=new URL('.',base);
+  study.search=new URLSearchParams({program:'study',country});
+  $('study-country').href=study;
+  $('study-country').textContent='Study permit estimates · '+$('country').selectedOptions[0].text;
   $('fees').href = new URL('employer-fees/#'+country,base);
   const a = $('country-profile');
   a.hidden = !profileCodes.has(country);
@@ -34,7 +51,43 @@ function drawTable(){
     const td=document.createElement('td'),a=document.createElement('a');a.href=r.source;a.textContent='Source';td.append(a);tr.append(td);return tr;
   }));$('more').hidden=rows.length<=visible;
 }
-let selected=null, inspectedDate=null;
+let selected=null, inspectedDate=null, spanDays=90;
+const windowButtons=[...$('windows').querySelectorAll('button')];
+function drawChart() {
+  if (!rows.length) return;
+  function usable(span) {
+    return chartWindow(rows,span).filter(r=>r.day!==null).length>=2;
+  }
+  if (spanDays && !usable(spanDays)) spanDays=0;
+  for (const button of windowButtons) {
+    const span=Number(button.dataset.span);
+    button.disabled=!!span && !usable(span);
+    button.setAttribute('aria-pressed',String(spanDays===span));
+  }
+  plot(chartWindow(rows,spanDays));
+}
+for (const b of windowButtons) b.onclick=()=>{
+  spanDays=Number(b.dataset.span);
+  drawChart();
+};
+function clearComparison() {
+  for(const id of ['movement','before']) {
+    $(id).textContent='';
+    $(id).hidden=true;
+  }
+  $('extend-comparison').hidden=true;
+}
+function markComparison(row,latest) {
+  selected=row;
+  $('movement').textContent=changeLabel(row.label,latest.label);
+  $('movement').hidden=false;
+  $('before').textContent='Was '+row.label+' on '+readable(row.issued)+' →';
+  $('before').hidden=false;
+  if (!chartWindow(rows,spanDays).includes(row)) spanDays=0;
+  extendComparison(row,latest);
+  drawTable();
+  drawChart();
+}
 function plot(rows) {
   const numeric=rows.filter(r=>r.day!==null);
   $('plot').replaceChildren();
@@ -66,7 +119,8 @@ function plot(rows) {
     if(Date.parse(b.date)-Date.parse(a.date)===86400000)
       add('line',{x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:'#438879','stroke-width':1.6});
   }
-  for(const r of [...numeric.filter(r=>r!==selected),...(selected?[selected]:[])]) {
+  const markedHere=selected && rows.includes(selected);
+  for(const r of [...numeric.filter(r=>r!==selected),...(markedHere?[selected]:[])]) {
     const marked=r===selected;
     const point=add('circle',{cx:x(r),cy:y(r),r:marked?6:2.7,fill:marked?'#b34c11':'#1c6e60',stroke:marked?'#40240e':'none'});
     point.dataset.date=r.date;
@@ -138,7 +192,8 @@ function plot(rows) {
   show(pinned);
   if(selected) {
     const note=document.createElement('small');
-    note.textContent='Larger orange dot · '+selected.label+' in the '+selected.issued+' edition, observed '+selected.date+'.';
+    note.textContent=markedHere ? 'Orange dot · '+selected.label+' in the '+selected.issued+' edition.' :
+      'Comparison from '+selected.issued+' is outside this chart range.';
     $('plot').append(note);
   }
 }
@@ -151,6 +206,7 @@ const serviceStandards = new Map([
 ]);
 function showStandard(program) {
   const row = serviceStandards.get(program);
+  $('study-options').hidden = program !== 'study';
   $('standard-card').hidden = !row;
   if (!row) return;
   const [service, standard, label] = row;
@@ -177,9 +233,12 @@ let shown = {program: $('main').dataset.startProgram, country: $('main').dataset
 function selectionFromAddress() {
   const address = new URL(location.href);
   const preset = presets.find(p => p.url.pathname === address.pathname) || presets[0];
+  $('selection-warning').hidden=true;
   for (const key of ['program', 'country']) {
     const value = address.searchParams.get(key);
-    $(key).value = [...$(key).options].some(option => option.value === value) ? value : preset[key];
+    const valid=[...$(key).options].some(option => option.value === value);
+    if (value!==null && !valid) $('selection-warning').hidden=false;
+    $(key).value = valid ? value : preset[key];
   }
 }
 function describeSelection(program, country, rootLanding) {
@@ -216,6 +275,7 @@ function renderHeading({title, description, canonical, context}) {
     schema.textContent = JSON.stringify(graph);
   }
 }
+let timelineAddress;
 async function change(pushAddress = false) {
   const ticket = ++seq, program = $('program').value, country = $('country').value;
   const rootLanding = !pushAddress && location.pathname === base.pathname &&
@@ -225,7 +285,9 @@ async function change(pushAddress = false) {
   showCountryProfile(country);
   showStandard(program);
   $('share').href = view.share;
+  if(pushAddress) $('selection-warning').hidden=true;
   if (pushAddress && location.href !== view.share.href) history.pushState(null, '', view.share);
+  timelineAddress=location.pathname+location.search;
   const path = 'series/' + program + '/' + country;
   $('csv').href = new URL(path + '.csv',base);
   $('rss').href = new URL(path + '.rss',base);
@@ -238,6 +300,8 @@ async function change(pushAddress = false) {
     rows = [];
     inspectedDate=null;
     selected=null;
+    clearComparison();
+    spanDays=90;
     $('insights').hidden=true;
     $('estimate').textContent = 'Loading…';
     $('issued').textContent = '';
@@ -255,12 +319,20 @@ async function change(pushAddress = false) {
     rows = observations(data[program], provenance, program);
     const latest = rows.at(-1);
     $('estimate').textContent = latest.label;
-    $('issued').textContent = 'IRCC source edition ' + latest.issued + ' · observed ' + latest.date + ' UTC';
+    const checked=document.createElement('span');
+    checked.textContent='· Checked '+readable($('main').dataset.checked);
+    $('issued').replaceChildren('IRCC estimate · '+readable(latest.issued)+' ',checked);
     visible = 12;
     shown = {program, country};
     selected=null;
-    showInsights(rows,row=>{selected=row;extendComparison(row,latest);drawTable();plot(rows);});
-    if(!selected){drawTable();plot(rows);}
+    clearComparison();
+    showInsights(rows,row=>markComparison(row,latest));
+    if(!selected){
+      $('before').textContent=latest.day===null?'No duration in this edition. See earlier records →':'No earlier dated estimate to compare.';
+      $('before').href='#observations';
+      $('before').hidden=false;
+      drawTable();drawChart();
+    } else $('before').href='#insights';
     $('status').textContent = '';
   } catch {
     if (ticket !== seq) return;
@@ -276,7 +348,13 @@ for (const selector of [$('program'), $('country')]) {
 }
 $('search').onsubmit=event=>event.preventDefault();
 const syncCountry=countryPicker($('country'));
-addEventListener('popstate', () => { selectionFromAddress(); syncCountry(); change(); });
+addEventListener('popstate', () => {
+  // Jumping to the comparison section must not reset a custom baseline.
+  if (timelineAddress===location.pathname+location.search) return;
+  selectionFromAddress();
+  syncCountry();
+  change();
+});
 $('more').onclick = () => { visible += 50; drawTable(); };
 $('retry').onclick = () => change();
 $('show-record').onclick = event=>{
@@ -291,7 +369,7 @@ $('show-record').onclick = event=>{
 };
 let plotWidth=0;
 new ResizeObserver(([entry])=>{
-  if(entry.contentRect.width!==plotWidth){plotWidth=entry.contentRect.width;plot(rows);}
+  if(entry.contentRect.width!==plotWidth){plotWidth=entry.contentRect.width;drawChart();}
 }).observe($('plot'));
 selectionFromAddress();
 syncCountry();

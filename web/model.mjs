@@ -37,3 +37,13 @@ export function illustration(last) {
   const groups=[5,10,15,20,25,30,35,40,45,last];
   return {groups,threshold:groups[7],mean:groups.reduce((a,b)=>a+b,0)/groups.length};
 }
+
+// The chart runs on capture dates. Comparisons use publication dates instead.
+export function chartWindow(rows, span) {
+  if (!span || !rows.length) return rows;
+  const start = Date.parse(rows.at(-1).date) - (span-1)*86400000;
+  return rows.filter(r=>Date.parse(r.date)>=start);
+}
+
+const shortDate=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+export const readable=iso=>!iso||iso==='Unavailable'?'Undated':shortDate.format(new Date(iso));
