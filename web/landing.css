@@ -31,8 +31,26 @@ main h1#heading {max-width:none;font-size:clamp(1.5rem,3.3vw,2.35rem)}
 #history-title span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:42rem){
  body>header>span {display:none}
- body>header {padding-block:.45rem}
- #main {padding-top:.35rem}
+ /* Avoid an extra header row when Linux system fonts have wider labels. */
+ body>header {
+   display:grid;
+   grid-template-columns:1fr 1fr 1.24fr;
+   gap:.25rem;
+   padding-block:.18rem;
+   align-items:center;
+ }
+ body>header a {
+   text-align:center;
+   line-height:1.24;
+   text-wrap:balance;
+   min-height:44px;
+   align-content:center;
+   font-size:.87rem;
+ }
+ body>header a:first-child {text-align:left}
+ body>header a:last-child {text-align:right}
+ #main {padding-top:.1rem}
+ main h1#heading {margin-block:.4rem .25rem}
  #context {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 
@@ -56,12 +74,17 @@ main h1#heading {max-width:none;font-size:clamp(1.5rem,3.3vw,2.35rem)}
 #insights{scroll-margin-top:1rem}
 @media(max-width:42rem){
  #search{gap:.18rem;margin-bottom:.45rem}
+ @media(max-width:23rem) {
+   body>header,#main {width:calc(100% - 1.25rem)}
+   #search select {padding-inline:.35rem}
+ }
  #search .country-hint{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
  #search label[for=country-search]::after{content:' · Type to search';font-size:.8rem;font-weight:400;color:#405b59}
  #result{padding:.55rem .75rem}
  #result .summary-side{font-size:.88rem}
  #before{display:inline-block;margin-top:.15rem}
- #result .caution{font-size:.8rem}
+ #result .caution{font-size:.8rem;display:flex;flex-wrap:wrap;gap:.1rem .45rem;align-items:baseline}
+ #result #filing-jump {margin:0}
  #issued{font-size:.8rem}
  #history-title{font-size:1rem;margin:0}
  #windows{width:100%}

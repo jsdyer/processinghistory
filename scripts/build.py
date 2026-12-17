@@ -87,7 +87,7 @@ def build(root=ROOT):
             links = (f'<link rel="icon" type="image/svg+xml" href="{prefix}tool-mark.svg">'
                      f'<link rel="stylesheet" href="{prefix}identity.css">')
             if 'id="timeline-module"' in html:
-                links += f'<link rel="stylesheet" href="{prefix}landing.css?v=2">'
+                links += f'<link rel="stylesheet" href="{prefix}landing.css?v=3">'
             document.write_text(html.replace("</head>", links + "</head>", 1), encoding="utf-8")
         if output.exists():
             shutil.rmtree(output)

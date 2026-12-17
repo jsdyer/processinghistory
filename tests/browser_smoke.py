@@ -155,12 +155,19 @@ def main():
                 assert recent < year
                 page.click('#windows [data-span="90"]')
                 assert page.locator('#plot circle').count()==recent
-                for width in (320,390,1280):
-                    page.set_viewport_size({'width':width,'height':844})
-                    page.wait_for_selector('#plot svg')
-                    assert page.locator('#plot').bounding_box()['y'] < 520
-                    assert page.locator('#plot').bounding_box()['y'] < page.locator('#insights').bounding_box()['y']
-                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                # Different Linux font defaults can force an extra row in the
+                # navigation, estimate or plot controls. Exercise both layouts.
+                for font in ('', '"DejaVu Sans", sans-serif'):
+                    page.evaluate('font=>document.body.style.fontFamily=font', font)
+                    for width in (320,369,390,1280):
+                        page.set_viewport_size({'width':width,'height':844})
+                        page.wait_for_selector('#plot svg')
+                        page.evaluate('window.scrollTo(0,0)')
+                        y=page.locator('#plot').bounding_box()['y']
+                        assert y < 520, (font or 'system', width, y)
+                        assert y < page.locator('#insights').bounding_box()['y']
+                        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.evaluate("document.body.style.removeProperty('font-family')")
                 page.set_viewport_size({'width':1280,'height':1000})
                 page.click('#first')
                 assert page.get_attribute('#windows [data-span="0"]','aria-pressed') == 'true'
