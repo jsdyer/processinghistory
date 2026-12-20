@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="ASSET_BASEpermit-volume.css"><script type="module" src="ASSET_BASEpermit-volume.mjs?v=3"></script>
 <link rel="stylesheet" href="ASSET_BASEcompare.css">
 <link rel="stylesheet" href="ASSET_BASEfiling.css?v=2">
-<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=12"></script>{{VISIT_COUNTER}}</head>
+<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=13"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to results</a><header><a href="https://coolcode.ca/">← CoolCode</a><a id="countries-link" href="#compare" hidden>Compare countries</a><a id="volume-link" href="#permit-volume" hidden>Study permit volume</a></header><main id="main" data-hashes="SERIES_HASHES" data-checked="CHECK_DATE" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
 <section id="opening" class="surface"><h2>IRCC Processing Time History</h2>
 <p id="opening-status" role="status">Loading your selected timeline…</p>
@@ -93,7 +93,10 @@
   </div>
   <nav aria-label="Other estimates"><a href="#estimates">← Single-country history</a><a href="ASSET_BASEreading-the-estimates/">How estimates work</a></nav>
 </section>
-<h1 id="heading">{{TITLE}}</h1>
+<div class="mailhead">
+  <span>Canada · Visa &amp; permit archive</span>
+  <h1 id="heading">{{TITLE}}</h1>
+</div>
 <form id="search" class="grid"><div><label for="program">Application</label><select id="program">PROGRAM_OPTIONS</select></div><div><label for="country">Applying from</label><select id="country">COUNTRY_OPTIONS</select></div></form>
 <p id="selection-warning" role="status" hidden>This link has an unknown country or application. Check the selection above. The example shown uses a default for the missing choice.</p>
 <section class="result" id="result" aria-live="polite"><div><p id="context">CONTEXT</p>
@@ -111,6 +114,9 @@
 <div id="plot"></div>
 <p class="key">Each dot is a saved estimate. Weeks use seven days. Tap a dot or drag the slider to check its source. <a href="#observations">See the dates and CSV</a>.</p>
 </section>
+<aside class="archive-notes" aria-label="About this archive">
+  <small data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small>
+</aside>
 <section id="filing" class="surface" aria-labelledby="filing-title" data-inventory="PROGRAM_INVENTORIES" hidden>
   <h2 id="filing-title">What did IRCC show when I applied?</h2>
   <div class="filing-query"><p id="filing-context"></p><a href="#search">Change application or country</a></div>

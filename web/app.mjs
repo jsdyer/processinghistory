@@ -132,12 +132,12 @@ function plot(rows) {
   for(let i=1;i<numeric.length;i++){
     const a=numeric[i-1],b=numeric[i];
     if(Date.parse(b.date)-Date.parse(a.date)===86400000)
-      add('line',{x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:'#438879','stroke-width':1.6});
+      add('line',{x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:'#39778b','stroke-width':1.6});
   }
   const markedHere=selected && rows.includes(selected);
   for(const r of [...numeric.filter(r=>r!==selected),...(markedHere?[selected]:[])]) {
     const marked=r===selected;
-    const point=add('circle',{cx:x(r),cy:y(r),r:marked?6:2.7,fill:marked?'#b34c11':'#1c6e60',stroke:marked?'#40240e':'none'});
+    const point=add('circle',{cx:x(r),cy:y(r),r:marked?6:2.7,fill:marked?'#c15223':'#216785',stroke:marked?'#40240e':'none'});
     point.dataset.date=r.date;
   }
   // Inspect the nearest saved observation horizontally, even between small dots.
@@ -160,17 +160,41 @@ function plot(rows) {
   const readout=document.createElement('div'),value=document.createElement('strong');
   const when=document.createElement('span'),source=document.createElement('a');
   readout.className='plot-readout';source.textContent='Open source';
-  readout.append(value,when,source);
+  const stepper=document.createElement('div');
+  stepper.className='copy-steps';
+  const announcement=document.createElement('span');
+  announcement.setAttribute('role','status');
+  announcement.className="copy-announcement";
+  function stepButton(label,delta) {
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=delta<0?'← Earlier':'Later →';
+    button.setAttribute('aria-label',label);
+    button.onclick=()=>{
+      pin(pinned+delta);
+      announcement.textContent=value.textContent+'. '+when.textContent;
+    };
+    stepper.append(button);
+    return button;
+  }
+  const earlier=stepButton('Earlier saved copy',-1);
+  const later=stepButton('Later saved copy',1);
+  stepper.hidden=rows.length<2;
+  readout.append(value,when,stepper,source);
   frame.append(svg,tip);
-  $('plot').append(frame,slider,readout);
+  $('plot').append(frame,slider,readout,announcement);
   let pinned=rows.findIndex(r=>r.date===inspectedDate);
   if(pinned<0)pinned=rows.length-1;
   function pin(i,floating=false){
+    if(i<0||i>=rows.length)return;
     pinned=i;
+    announcement.textContent='';
     inspectedDate=rows[i].date;
     show(i,floating);
   }
   function show(i,floating=false){
+    earlier.disabled=pinned===0;
+    later.disabled=pinned===rows.length-1;
     const r=rows[i],px=x(r),py=r.day===null?height/2:y(r);
     const label=r.label+(r.day!==null&&/week/i.test(r.label)?' ('+r.day+' days)':'');
     value.textContent=label;

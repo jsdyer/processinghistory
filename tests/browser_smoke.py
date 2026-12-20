@@ -262,6 +262,16 @@ def main():
                 page.mouse.move(1,1)
                 assert page.locator('.plot-tip').is_hidden()
                 assert first_date in page.inner_text('.plot-readout')
+                earlier=page.get_by_role('button',name='Earlier saved copy')
+                later=page.get_by_role('button',name='Later saved copy')
+                assert earlier.is_disabled()==(page.input_value('#inspect-date')=='0')
+                assert later.is_enabled()
+                later.click()
+                assert first_date not in page.inner_text('.plot-readout')
+                assert page.locator('.copy-announcement[role=status]').inner_text()
+                earlier.click()
+                assert first_date in page.inner_text('.plot-readout')
+                assert page.input_value('#edition')==baseline
                 # Check actual thumb geometry through gaps, including after a resize.
                 slider=page.locator('#inspect-date')
                 def aligned():
@@ -285,6 +295,7 @@ def main():
                     page.mouse.click(box['x']+box['width']*f,box['y']+box['height']/2)
                     assert aligned()
                 slider.press('End')
+                assert later.is_disabled() and earlier.is_enabled()
                 assert aligned()
                 assert page.locator('.plot-readout a').get_attribute('href')==page.locator('#records tr a').first.get_attribute('href')
                 assert page.input_value('#edition')==baseline

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 175" fill="none">
+  <defs>
+    <clipPath id="world"><circle r="66"/></clipPath>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fffef7"/><stop offset="1" stop-color="#fff1d5"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="1" y2=".7">
+      <stop stop-color="#a2d6d3"/><stop offset="1" stop-color="#51989e"/>
+    </linearGradient>
+    <pattern id="halftone" width="4" height="4" patternUnits="userSpaceOnUse"><circle r=".7" cx="1" cy="1" fill="#21374d"/></pattern>
+    <path id="week" d="M0 0h9v7H0zM14 0h9v7h-9zM28 0h9v7h-9zM42 0h9v7h-9zM56 0h9v7h-9zM70 0h9v7h-9zM84 0h9v7h-9z"/>
+    <path id="ring" d="M0 7V-3C0-12 10-12 10-2" stroke-linecap="round"/>
+  </defs>
+  <path fill="#eed6b2" d="M180 123a60 60 0 0 1 14-95C238 1 301 8 363 18c62 8 106 43 98 87s-79 57-164 45z" opacity=".6"/>
+  <ellipse cx="314" cy="150" rx="154" ry="10" fill="url(#halftone)" opacity=".4"/>
+  <path d="M14 128c36 4 98-15 118-36 32-35-18-48-26-19-13 44 50 56 135 11" stroke="#bd502b" stroke-width="2" stroke-dasharray="5 5"/>
+  <circle cx="14" cy="128" r="5" stroke="#ac4726" stroke-width="2" fill="#fff8e8"/>
+  <!-- A globe with an inclined axis, seen from the Atlantic. -->
+  <g transform="translate(272 81) rotate(19)">
+    <path d="M0 -77V79M0-73a73 73 0 0 0 0 146" stroke="#293849" stroke-width="4"/>
+    <circle r="67" fill="url(#sea)" stroke="#293849" stroke-width="2"/>
+    <g clip-path="url(#world)">
+      <path fill="#f5d999" d="M-74-55-33-64-16-56-27-48-38-44-39-34-31-30-30-44-21-37-13-35-21-26-28-25-21-21-37-16-40-6-39 1-44-3-47-12-55-5-53 3-43 7-50 10-64 4-70-7zM-44 11l15 1 13 6 17 6-12 17-18 20-3-21-12-7-5-13zM-14-64l29 3-6 19-15 5-13-9zM71-57l-23 5-11 8-4 6-8 4 5 7-5 5 6 1 4-5 9 3 2 4 10-2-6 6-9-3-19 2-8 8 1 17 19 4 4 17 5 7 12-7 7-15 18-35zM12-31l8 6-6 3zM29-40l-8 4-2-6zM62 28l-6 8 2 6 8-10z"/>
+      <g stroke="#234d62" stroke-width="1" opacity=".5">
+        <ellipse rx="24" ry="66"/><ellipse rx="48" ry="66"/>
+        <path d="M0-67V67M-68 0H68M-64-30Q0-14 64-30M-64 30Q0 14 64 30M-53-52Q0-31 53-52M-53 52Q0 31 53 52"/>
+      </g>
+      <path d="M-66-10A63 63 0 0 0 42 30L79-31V75H-71z" fill="url(#halftone)" opacity=".45"/>
+    </g>
+  </g>
+  <g transform="translate(196 41) rotate(12)" stroke-linejoin="round">
+    <path d="M-39 0h81q6 0 6 6v96q0 6-6 6h-81z" fill="#f4daa2" stroke="#283345" stroke-width="3"/>
+    <rect x="-42" y="-4" width="86" height="109" rx="5" fill="#303952" stroke="#223451" stroke-width="2"/>
+    <path d="M-34-4V105" stroke="#19243a" stroke-width="3"/>
+    <path d="M-25 16H28M-20 21H23M-16 88H20" stroke="#f8d897" stroke-width="3"/>
+    <g stroke="#f8d897" stroke-width="2" transform="translate(1 54)">
+      <circle r="19"/><ellipse rx="9" ry="19"/><path d="M-19 0h38M-16-10q15 5 32 0M-16 10q15-5 32 0"/>
+    </g>
+  </g>
+  <!-- Tear-off desk calendar, with no implied date or countdown. -->
+  <g transform="translate(324 58) rotate(-7)" stroke-linejoin="round">
+    <path d="M-4 3-12 83l39 4 16-83" fill="#bd4a2a" stroke="#303952" stroke-width="2.5"/>
+    <rect x="-4" y="4" width="120" height="95" rx="4" fill="#e6b166" stroke="#303952" stroke-width="2.5"/>
+    <rect x="-4" width="120" height="94" rx="4" fill="url(#paper)" stroke="#303952" stroke-width="2.5"/>
+    <path d="M-4 23V4q0-4 4-4h112q4 0 4 4v19Z" fill="#d74e2b" stroke="#303952" stroke-width="2"/>
+    <g stroke="#253047" stroke-width="4"><use href="#ring" x="13"/><use href="#ring" x="39"/><use href="#ring" x="63"/><use href="#ring" x="88"/></g>
+    <g fill="#364565">
+      <use href="#week" x="10" y="33"/>
+      <use href="#week" x="10" y="46"/>
+      <use href="#week" x="10" y="59"/>
+      <use href="#week" x="10" y="72"/>
+    </g>
+    <path d="M11 33h8v47h-8zM95 33h8v47h-8z" fill="#fff1d4" opacity=".53"/>
+    <circle cx="70" cy="50" r="10" stroke="#da5029" stroke-width="3"/>
+    <path d="M93 93q9-7 7-17l16-1Z" fill="#f5d89e" stroke="#303952" stroke-width="1.5"/>
+  </g>
+  <g fill="#ab4327">
+    <path d="m60 78 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM141 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM453 5l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/>
+  </g>
+</svg>
