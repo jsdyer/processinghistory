@@ -1,13 +1,17 @@
-import {filingPanel} from './filing.mjs?v=2';
-import {compareCountries} from './compare.mjs?v=2';
+import {startSelection, showAlternatives, enableFilters, resetFilters, filterRecords, showActions} from './archive.mjs';
+import {chartTicks} from './archive-model.mjs';
+import {filingPanel} from './filing.mjs?v=3';
+import {compareCountries} from './compare.mjs?v=3';
 import {countryPicker} from './country-picker.mjs';
 import {observations, chartWindow, readable, editionStats} from './model.mjs?v=7';
-import {changeLabel} from './compare-model.mjs';
+import {changeLabel} from './compare-model.mjs?v=2';
 import {showInsights} from './insights.mjs?v=2';
 const $=id=>document.getElementById(id), base=new URL('.',import.meta.url);
 // The active URL can switch between a preset subdirectory and the root.
-for (const guide of document.querySelectorAll('a[href$="/reading-the-estimates/"]')) {
-  guide.href=new URL('reading-the-estimates/',base);
+for (const path of ['reading-the-estimates/', 'records/']) {
+  for (const guide of document.querySelectorAll('a[href$="'+path+'"]')) {
+    guide.href=new URL(path,base);
+  }
 }
 const hashes=JSON.parse($('main').dataset.hashes);
 async function read(path) {
@@ -19,7 +23,6 @@ async function read(path) {
   return r.json();
 }
 const profileCodes = new Set($('main').dataset.countryProfiles.split(' '));
-$('all-profiles').href = new URL('records/', base);
 function showCountryProfile(country) {
   const study=new URL('.',base);
   study.search=new URLSearchParams({program:'study',country});
@@ -44,6 +47,7 @@ function historyData(path) {
   return cache.get(path);
 }
 function revealRecord(record) {
+  resetFilters();
   const index=rows.indexOf(record);
   if (index<0) return;
   visible=Math.max(visible,rows.length-index);
@@ -57,12 +61,12 @@ function revealRecord(record) {
 const showFiling=filingPanel(revealRecord);
 let seq=0,rows=[],visible=12;
 function drawTable(){
-  $('records').replaceChildren(...rows.slice(-visible).reverse().map(r=>{
+  $('records').replaceChildren(...filterRecords(rows,visible).map(r=>{
     const tr=document.createElement('tr');
     if(r===selected)tr.id='selected-observation';
     for(const s of [r.date,r.issued,r.label]){const td=document.createElement('td');td.textContent=s;tr.append(td);}
     const td=document.createElement('td'),a=document.createElement('a');a.href=r.source;a.textContent='Source';td.append(a);tr.append(td);return tr;
-  }));$('more').hidden=rows.length<=visible;
+  }));
 }
 let selected=null, inspectedDate=null, spanDays=90;
 const windowButtons=[...$('windows').querySelectorAll('button')];
@@ -77,7 +81,7 @@ function drawChart() {
     button.disabled=!!span && !usable(span);
     button.setAttribute('aria-pressed',String(spanDays===span));
   }
-  plot(chartWindow(rows,spanDays));
+  plot(chartWindow(rows,spanDays),rows);
 }
 for (const b of windowButtons) b.onclick=()=>{
   spanDays=Number(b.dataset.span);
@@ -94,6 +98,8 @@ function clearComparison() {
 }
 function markComparison(row,latest) {
   selected=row;
+  $('report-feedback').replaceChildren();
+  $('movement').dataset.direction = row.day===latest.day?'same':row.day<latest.day?'up':'down';
   $('movement').textContent=changeLabel(row.label,latest.label);
   $('movement').hidden=false;
   $('before').textContent='Was '+row.label+' on '+readable(row.issued)+' →';
@@ -103,18 +109,31 @@ function markComparison(row,latest) {
   drawTable();
   drawChart();
 }
-function plot(rows) {
+function plot(rows,allRecords) {
   const numeric=rows.filter(r=>r.day!==null);
   $('plot').replaceChildren();
   $('timeline').hidden=!numeric.length;
   if(!numeric.length)return;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-  const width=Math.max(240,$('plot').clientWidth),height=210,left=43,margin=15,dates=rows.map(r=>Date.parse(r.date)),first=dates[0],span=dates.at(-1)-first||1,peak=Math.max(...numeric.map(r=>r.day),1);
+  const width=Math.max(240,$('plot').clientWidth),height=width<450?160:192,margin=15;
+  const ticks=chartTicks(numeric.map(r=>r.day));
+  const left=14+String(ticks.at(-1)).length*8;
+  const dates=rows.map(r=>Date.parse(r.date)),first=dates[0],span=dates.at(-1)-first||1;
+  const level=day=>height-margin-(height-2*margin)*(day-ticks[0])/(ticks.at(-1)-ticks[0]);
   svg.setAttribute('role','img');svg.setAttribute('aria-label','Historical observations in days. Dots mark available dates. Exact values are in the table.');svg.style.width='100%';svg.setAttribute('viewBox','0 0 '+width+' '+(height+30));
   function add(tag,attrs,label){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label)el.textContent=label;svg.append(el);return el;}
-  for(const tick of [...new Set([0,Math.round(peak/2),peak])]){const y=height-margin-(height-2*margin)*tick/peak;add('line',{x1:left,x2:width-margin,y1:y,y2:y,stroke:'#c6d0ca'});add('text',{x:2,y:y+4,'font-size':12,fill:'#233e3b'},tick+' d');}
-  add('text',{x:left,y:height+7,'font-size':13},rows[0].date);
-  add('text',{x:width-margin,y:height+7,'font-size':13,'text-anchor':'end'},rows.at(-1).date);
+  for(const tick of ticks) {
+    const y=level(tick);
+    add('line',{x1:left,x2:width-margin,y1:y,y2:y,stroke:'#dbe6eb'});
+    add('text',{x:left-10,y:y+4,'font-size':12,'text-anchor':'end'},String(tick));
+  }
+  const dateLabel=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const places=dates.length===1 ? [0] : width>495 && dates.length>2 ? [0,.5,1] : [0,1];
+  for (const fraction of places) {
+    const date=new Date(first+Math.round(span*fraction/86400000)*86400000);
+    add('text',{x:left+(width-left-margin)*fraction,y:height+9,'font-size':12,
+      'text-anchor':fraction===0?'start':fraction===1?'end':'middle'},dateLabel.format(date));
+  }
   // Join neighbouring daily observations only. A skipped date must remain a gap.
   // Both the SVG and the range use elapsed UTC days, including gaps.
   const days=dates.map(date=>(date-first)/86400000);
@@ -128,16 +147,26 @@ function plot(rows) {
     }
     return lo;
   }
-  const y=r=>height-margin-(height-2*margin)*r.day/peak;
+  const y=r=>level(r.day);
+  if (numeric.length<=28) {
+    for(const row of numeric) {
+      add('line',{x1:x(row),x2:x(row),y1:y(row),y2:height-margin,
+        stroke:'#bfd8e5','stroke-dasharray':'3 3','stroke-width':1.3});
+    }
+  }
   for(let i=1;i<numeric.length;i++){
     const a=numeric[i-1],b=numeric[i];
     if(Date.parse(b.date)-Date.parse(a.date)===86400000)
       add('line',{x1:x(a),y1:y(a),x2:x(b),y2:y(b),stroke:'#39778b','stroke-width':1.6});
   }
   const markedHere=selected && rows.includes(selected);
+  if (markedHere) {
+    add('line',{x1:left,x2:width-margin,y1:y(selected),y2:y(selected),
+      stroke:'#cb6536','stroke-dasharray':'5 4','stroke-width':1.3});
+  }
   for(const r of [...numeric.filter(r=>r!==selected),...(markedHere?[selected]:[])]) {
     const marked=r===selected;
-    const point=add('circle',{cx:x(r),cy:y(r),r:marked?6:2.7,fill:marked?'#c15223':'#216785',stroke:marked?'#40240e':'none'});
+    const point=add('circle',{cx:x(r),cy:y(r),r:marked?6:numeric.length<=28?4.7:2.9,fill:marked?'#de571b':'#006d78',stroke:numeric.length<=28||marked?'#fff':'none','stroke-width':1.4});
     point.dataset.date=r.date;
   }
   // Inspect the nearest saved observation horizontally, even between small dots.
@@ -148,7 +177,7 @@ function plot(rows) {
   tip.hidden=true;
   tip.setAttribute('aria-hidden','true');
   const line=add('line',{'data-cursor':'',y1:margin,y2:height-margin,stroke:'#163936','stroke-dasharray':'4 3'});
-  const ring=add('rect',{width:16,height:16,rx:8,fill:'none',stroke:'#10272b','stroke-width':2});
+  const ring=add('rect',{width:16,height:16,rx:8,fill:'none',stroke:'#102f4a','stroke-width':2});
   for(const item of [line,ring])item.setAttribute('pointer-events','none');
   const slider=document.createElement('input');
   slider.type='range';slider.min=0;slider.max=last||1;slider.step=1;
@@ -180,7 +209,22 @@ function plot(rows) {
   const earlier=stepButton('Earlier saved copy',-1);
   const later=stepButton('Later saved copy',1);
   stepper.hidden=rows.length<2;
-  readout.append(value,when,stepper,source);
+  const use=document.createElement('button');
+  use.type='button';
+  use.className='use-edition';
+  use.textContent='Compare with latest';
+  use.onclick=()=>{
+    const row=rows[pinned];
+    const menu=$('edition');
+    if (!menu.querySelector('option:checked') || !eligible.has(row)) return;
+    menu.value=row.issued;
+    menu.dispatchEvent(new Event('change'));
+    $('estimate').setAttribute('tabindex','-1');
+    $('estimate').focus({preventScroll:true});
+    $('result').scrollIntoView({block:'nearest'});
+  };
+  const eligible=new Set(editionStats(allRecords).prior);
+  readout.append(value,when,stepper,source,use);
   frame.append(svg,tip);
   $('plot').append(frame,slider,readout,announcement);
   let pinned=rows.findIndex(r=>r.date===inspectedDate);
@@ -197,6 +241,7 @@ function plot(rows) {
     later.disabled=pinned===rows.length-1;
     const r=rows[i],px=x(r),py=r.day===null?height/2:y(r);
     const label=r.label+(r.day!==null&&/week/i.test(r.label)?' ('+r.day+' days)':'');
+    use.hidden=!eligible.has(rows[pinned]) || rows[pinned]===selected;
     value.textContent=label;
     when.textContent='Saved '+r.date+' UTC · IRCC edition '+r.issued;
     source.href=r.source;
@@ -231,9 +276,10 @@ function plot(rows) {
   show(pinned);
   if(selected) {
     const note=document.createElement('small');
+    note.className='reference-label';
     note.textContent=markedHere ? 'Orange dot · '+selected.label+' in the '+selected.issued+' edition.' :
       'Comparison from '+selected.issued+' is outside this chart range.';
-    $('plot').append(note);
+    $('plot').insertBefore(note,frame);
   }
 }
 // GC Service Inventory IDs refer to applications submitted outside Canada.
@@ -320,6 +366,7 @@ async function change(pushAddress = false) {
   const rootLanding = !pushAddress && location.pathname === base.pathname &&
     !['program','country'].some(key => new URLSearchParams(location.search).has(key));
   const view = describeSelection(program, country, rootLanding);
+  startSelection();
   renderHeading(view);
   showCountryProfile(country);
   showStandard(program);
@@ -358,6 +405,9 @@ async function change(pushAddress = false) {
     if (ticket !== seq) return;
     rows = observations(data[program], provenance, program);
     const latest = rows.at(-1);
+    $('estimate').classList.toggle('long-answer',latest.day===null);
+    showAlternatives(data,provenance);
+    enableFilters(rows,()=>{visible=12;drawTable();});
     $('estimate').textContent = latest.label;
     const checked=document.createElement('span');
     checked.textContent='· Checked '+readable($('main').dataset.checked);
@@ -386,6 +436,7 @@ async function change(pushAddress = false) {
       }
       drawTable();drawChart();
     } else $('before').href='#insights';
+    showActions();
     $('status').textContent = '';
   } catch {
     if (ticket !== seq) return;
@@ -413,6 +464,7 @@ $('retry').onclick = () => change();
 $('show-record').onclick = event=>{
   event.preventDefault();
   if(!selected)return;
+  resetFilters();
   visible=Math.max(visible,rows.length-rows.indexOf(selected));
   drawTable();
   const target=$('selected-observation');

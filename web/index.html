@@ -1,4 +1,7 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{TITLE}} · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="ASSET_BASEstyle.css?v=6"><style>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102f4a">
+<link rel="preload" href="ASSET_BASEfonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="ASSET_BASEjourney.webp" as="image" fetchpriority="high">
+<title>{{TITLE}} · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="ASSET_BASEstyle.css?v=6"><style>
 #opening{display:none}
 .opening #main>:not(#opening){display:none!important}
 .opening #opening{display:block}
@@ -22,10 +25,19 @@
 }
 </script>
 <link rel="stylesheet" href="ASSET_BASEpermit-volume.css"><script type="module" src="ASSET_BASEpermit-volume.mjs?v=3"></script>
-<link rel="stylesheet" href="ASSET_BASEcompare.css">
-<link rel="stylesheet" href="ASSET_BASEfiling.css?v=2">
-<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=13"></script>{{VISIT_COUNTER}}</head>
-<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to results</a><header><a href="https://coolcode.ca/">← CoolCode</a><a id="countries-link" href="#compare" hidden>Compare countries</a><a id="volume-link" href="#permit-volume" hidden>Study permit volume</a></header><main id="main" data-hashes="SERIES_HASHES" data-checked="CHECK_DATE" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
+<link rel="stylesheet" href="ASSET_BASEcompare.css?v=2">
+<link rel="stylesheet" href="ASSET_BASEfiling.css?v=3">
+<script id="timeline-module" type="module" src="ASSET_BASEapp.mjs?v=14"></script>{{VISIT_COUNTER}}</head>
+<body data-tool-id="{{TOOL_ID}}" data-no-coolcode-discovery><a class="skip" href="#main">Skip to results</a><header class="topbar">
+  <nav aria-label="IRCC tools">
+    <a class="home-link" href="https://coolcode.ca/">← CoolCode</a>
+    <a class="timeline-link" href="#estimates">Processing times</a>
+    <a id="countries-link" href="#compare" hidden>Compare countries</a>
+    <a id="volume-link" href="#permit-volume" hidden>Study permit volume</a>
+    <a class="directory-link" href="ASSET_BASErecords/">Country directory</a>
+  </nav>
+</header>
+<main id="main" data-hashes="SERIES_HASHES" data-checked="CHECK_DATE" data-title="APP_TITLE" data-description="APP_DESCRIPTION" data-country-profiles="PROFILE_CODES" data-start-program="START_PROGRAM" data-start-country="START_COUNTRY">
 <section id="opening" class="surface"><h2>IRCC Processing Time History</h2>
 <p id="opening-status" role="status">Loading your selected timeline…</p>
 <p><a href="ASSET_BASErecords/">Browse published estimates by country without JavaScript</a></p></section>
@@ -93,17 +105,32 @@
   </div>
   <nav aria-label="Other estimates"><a href="#estimates">← Single-country history</a><a href="ASSET_BASEreading-the-estimates/">How estimates work</a></nav>
 </section>
-<div class="mailhead">
-  <span>Canada · Visa &amp; permit archive</span>
+<div class="journey" id="estimates">
+  <span class="kicker"><svg width="19" height="19" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0l3.6 7 4-2.1-2.1 12 5.3-5.9 1.2 3.1 6.7-1.4-2.3 7.2 3.3 1.3-10.8 8 1.1 3.7-9-1.5.5 8.3h-3l.5-8.3-9 1.5 1.1-3.7-10.8-8 3.3-1.3-2.3-7.2L8 14.1 9.2 11l5.3 5.9-2.1-12 4 2.1Z" fill="currentColor"/></svg>Canada · Visa &amp; permit archive</span>
   <h1 id="heading">{{TITLE}}</h1>
+  <p>Compare the latest estimate with a past edition.</p>
 </div>
-<form id="search" class="grid"><div><label for="program">Application</label><select id="program">PROGRAM_OPTIONS</select></div><div><label for="country">Applying from</label><select id="country">COUNTRY_OPTIONS</select></div></form>
+<div class="desk">
+  <div class="lookup">
+    <form id="search">
+      <div class="country-field"><label for="country">Applying from</label><select id="country">COUNTRY_OPTIONS</select></div>
+      <div class="program-field"><label for="program">Application</label><select id="program">PROGRAM_OPTIONS</select><span id="program-compact" aria-hidden="true"></span></div>
+    </form>
+    <section id="alternatives" aria-labelledby="also-title" hidden>
+      <h2 id="also-title">Other applications</h2>
+      <div id="other-programs"></div>
+      <a id="full-profile">Full country profile →</a>
+    </section>
+  </div>
+  <div class="report">
 <p id="selection-warning" role="status" hidden>This link has an unknown country or application. Check the selection above. The example shown uses a default for the missing choice.</p>
-<section class="result" id="result" aria-live="polite"><div><p id="context">CONTEXT</p>
+<section class="result" id="result" aria-live="polite">
+<div class="answer"><p id="context">CONTEXT</p>
 <div class="value-line"><h2 id="estimate">HEADLINE</h2><span id="movement" hidden></span></div>
 <p id="issued">IRCC estimate · ASOF <span>· Checked CHECK_DATE</span></p></div>
 <div class="summary-side"><p id="archive-note" hidden></p><a id="before" href="#insights" hidden></a>
-<p class="caution">Waits vary. <a href="ASSET_BASEreading-the-estimates/">How it works</a><button type="button" id="filing-jump" hidden>When I applied</button></p></div>
+<p class="caution">Your wait may differ. <a href="ASSET_BASEreading-the-estimates/">How it works</a></p>
+<button type="button" id="filing-jump" hidden><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M7 3v4m10-4v4m-9 7h2m4 0h2m-8 3h2"/></svg> When I applied</button></div>
 </section>
 <p id="status" role="status"></p><button id="retry" type="button" hidden>Retry this selection</button>
 <section class="surface timeline" id="timeline" hidden>
@@ -112,8 +139,21 @@
 <button type="button" data-span="90">90 days</button><button type="button" data-span="365">1 year</button><button type="button" data-span="0">All dates</button>
 </div></div>
 <div id="plot"></div>
-<p class="key">Each dot is a saved estimate. Weeks use seven days. Tap a dot or drag the slider to check its source. <a href="#observations">See the dates and CSV</a>.</p>
+<p class="key">Each dot is a saved estimate. A week counts as seven days. Gaps stay blank. <a href="#observations">Dates and CSV</a></p>
 </section>
+  </div>
+  <div id="report-tools" hidden>
+    <a href="#insights">Compare editions</a>
+    <button type="button" id="copy-report">Copy link</button>
+    <button type="button" id="print-report">Print summary</button>
+    <span id="report-feedback" role="status"></span>
+  </div>
+</div>
+<div class="print-caption" hidden>
+  <p id="print-selection"></p>
+  <p>Source · Immigration, Refugees and Citizenship Canada. Each point is a saved estimate. Actual processing times vary. This independent summary does not show an application’s status or predict a decision date.</p>
+  <p id="print-address"></p>
+</div>
 <aside class="archive-notes" aria-label="About this archive">
   <small data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small>
 </aside>
@@ -168,5 +208,11 @@
 <p>Compare international and domestic tuition across Canada in Tuition Trail.</p>
 <nav aria-label="National tuition by level"><a href="https://coolcode.ca/tuitiontrail/records/international/?place=Canada&amp;level=Undergraduate" referrerpolicy="no-referrer">Undergraduate tuition →</a>
 <a href="https://coolcode.ca/tuitiontrail/records/international/?place=Canada&amp;level=Graduate" referrerpolicy="no-referrer">Graduate tuition →</a></nav></div></section>
-<section id="observations" class="surface"><h2>Saved observations and sources</h2><p class="lead" id="lead">{{DESCRIPTION}}</p><nav><a id="csv" href="CSV_PATH" download>Download this history (CSV)</a><a id="rss" href="RSS_PATH">Subscribe to changes (RSS)</a><a id="share" href="?program=START_PROGRAM&amp;country=START_COUNTRY">Link to this country and program</a></nav><p>OBSERVATIONS saved copies since FIRST_DATE. Observation dates show when a copy was recorded.</p><div class="scroll"><table><thead><tr><th>Observed (UTC)</th><th>IRCC edition</th><th>Published time</th><th>Evidence</th></tr></thead><tbody id="records">INITIAL_ROWS</tbody></table></div><button id="more" hidden>Show earlier observations</button></section><h2>Explore more</h2><nav aria-label="Country comparisons"><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html">Check the current figure at IRCC</a><a id="country-profile" href="PROFILE_PATH">PROFILE_LABEL</a><a id="all-profiles" href="ASSET_BASErecords/">Browse country comparisons</a><a id="fees" href="ASSET_BASEemployer-fees/">What do employers pay to hire temporary foreign workers?</a></nav>
+<section id="observations" class="surface"><h2>Saved observations and sources</h2><p class="lead" id="lead">{{DESCRIPTION}}</p><nav><a id="csv" href="CSV_PATH" download>Download this history (CSV)</a><a id="rss" href="RSS_PATH">Subscribe to changes (RSS)</a><a id="share" href="?program=START_PROGRAM&amp;country=START_COUNTRY">Link to this country and program</a></nav><p>OBSERVATIONS saved copies since FIRST_DATE. Observation dates show when a copy was recorded.</p>
+<div id="table-options" hidden>
+  <label for="table-year">Year saved<select id="table-year"></select></label>
+  <label><input id="collapse-editions" type="checkbox"> Last copy of each edition</label>
+  <span id="table-total" role="status"></span>
+  <button type="button" id="reset-table" hidden>Clear filters</button>
+</div><div class="scroll"><table><thead><tr><th>Observed (UTC)</th><th>IRCC edition</th><th>Published time</th><th>Evidence</th></tr></thead><tbody id="records">INITIAL_ROWS</tbody></table></div><button id="more" hidden>Show earlier observations</button></section><h2>Explore more</h2><nav aria-label="Country comparisons"><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html">Check the current figure at IRCC</a><a id="country-profile" href="PROFILE_PATH">PROFILE_LABEL</a><a id="all-profiles" href="ASSET_BASErecords/">Browse country comparisons</a><a id="fees" href="ASSET_BASEemployer-fees/">What do employers pay to hire temporary foreign workers?</a></nav>
 <p class="field-note"><strong>From the archive</strong> · Between November 4 and December 2, 2026, India’s visitor visa estimate rose by two days while its study permit estimate fell by a week. <a href="https://coolcode.ca/field-notes/ircc-processing-times-by-country/">Compare the four changes for your country in Field Notes</a>.</p><section class="surface"><h2>Looking for an Express Entry invitation?</h2><p><a href="https://coolcode.ca/drawledger/rounds/">Find Express Entry cut-off scores and invitation counts</a> by draw and category. Those figures describe invitations to apply for permanent residence. This tool follows processing estimates for visitor visas and permits.</p></section><h2>Popular comparisons</h2><nav id="presets">PRESET_LINKS</nav><details><summary>Sources, coverage and gaps</summary><p>This tool follows the four country-based visitor, super visa, study and work permit series in the <a href="https://www.canada.ca/content/dam/ircc/documents/json/data-ptime-en.json">IRCC country feed</a>. Country coverage varies by observation. The official form may show other estimates or individual considerations for your situation.</p><p>Processing times are published estimates. A backward-looking measure describes how long previous applications took. A forward-looking estimate uses current conditions. Service standards are separate commitments. For the applicable measure and current advice, use <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html">IRCC’s explanation</a>.</p><p>The table links each point to the source checked directly, a timestamped Wayback capture, or a preserved copy of the official file in an independent GitHub archive. The CSV includes a SHA-256 hash of each source. Recorded changes can reflect new estimates or corrections. Missing dates stay unfilled. The application date stays in memory in this tab. It is omitted from links, downloads and storage. Selections run in the browser. The country file comes from CoolCode. Service Promise receives the selected service and standard, Data Drawer receives the chosen months, and Tuition Trail receives the level and Canada. None of those links includes your country of application. Collection last checked <time>CHECKED</time>.</p></details></main><footer><a href="{{SOURCE_URL}}">Source and instructions</a>{{ISSUE_LINK}}</footer></body></html>

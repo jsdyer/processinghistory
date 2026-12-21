@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {earlierDate, editions, comparison, changeLabel, windowDates, selectedCodes} from '../web/compare-model.mjs';
+import {earlierDate, editions, comparison, changeLabel, windowDates, selectedCodes, endpointScale} from '../web/compare-model.mjs';
 
 const record=(date,source)=>({issued:{visa:date,study:'2026-09-01'},evidence:source});
 const archive=[
@@ -46,4 +46,25 @@ test('country codes come only from the catalogue and a link supports two to four
   assert.deepEqual(selectedCodes('BR,IN,GB,US',codes,['IN','PH']),['BR','IN','GB','US']);
   for (const query of [null,'BR,GB,ZZ','IN,IN','GB','../path,GB','BR,PH,IN,GB,US'])
     assert.deepEqual(selectedCodes(query,codes,['IN','IN','PH']),['IN','PH']);
+});
+
+const line=(...labels)=>({cells:labels.map(label=>({label}))});
+test('one zero-based day scale fits all countries, excluding intervening editions',()=>{
+  const {bars,spreads}=endpointScale([
+    line('1 week','60 weeks','2 weeks'),line('7 days','0 days'),line('28 days','21 days')]);
+  assert.deepEqual(bars,[[25,50],[25,0],[100,75]]);
+  assert.deepEqual(spreads,['21 days','21 days']);
+  const weekly=endpointScale([line('1 week','4 weeks'),line('2 weeks','4 weeks')]);
+  assert.deepEqual(weekly.spreads,['1 week','0 weeks']);
+  assert.deepEqual(weekly.bars,[[25,100],[50,100]]);
+});
+test('no spread when a selected country lacks either endpoint, and zeros stay numeric',()=>{
+  const {lines}=comparison(archive,'visa',series,'2026-11-18','2026-12-09');
+  const partial=endpointScale(lines);
+  assert.equal(partial.spreads,null);
+  assert.equal(partial.bars[2][0],null);
+  assert.equal(partial.bars[0][1],100);
+  assert.deepEqual(endpointScale(lines.slice(0,2)).spreads,['8 days','19 days']);
+  assert.deepEqual(endpointScale([line('0 days','0 days'),line('No entry','0 days')]),
+    {bars:[[0,0],[null,0]],spreads:null});
 });

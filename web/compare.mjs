@@ -1,4 +1,5 @@
-import {earlierDate, comparison, editions, selectedCodes, windowDates} from './compare-model.mjs';
+import {earlierDate, comparison, editions, selectedCodes, windowDates, endpointScale} from './compare-model.mjs?v=2';
+import {countryIndex, matches} from './country-picker.mjs';
 const get=id=>document.getElementById(id);
 const base=new URL('.',import.meta.url);
 const format=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -26,6 +27,94 @@ export function comparisonHash(program, codes, start, end) {
   return '#compare?'+new URLSearchParams({program,countries:codes.join(','),from:start,to:end});
 }
 
+// Only commit a new set after the visitor confirms it. The underlying country
+// list supplies every name and code, including additions in later archives.
+function countryEditor(index,onApply) {
+  const dialog=make('dialog'), heading=make('h3','Choose countries');
+  dialog.id='pair-editor';
+  heading.id='pair-editor-title';
+  dialog.setAttribute('aria-labelledby',heading.id);
+  const intro=make('p','Choose two to four countries. Remove a name to make room for another.');
+  const pinned=make('div',null,'pair-selected');
+  const search=make('input'), results=make('div',null,'pair-matches');
+  search.type='search';
+  search.placeholder='Type a country or code';
+  search.autocomplete='off';
+  search.autofocus=true;
+  search.id='pair-search';
+  search.setAttribute('aria-label','Find a country or code');
+  const status=make('small'), actions=make('div',null,'pair-edit-actions');
+  status.setAttribute('role','status');
+  const cancel=make('button','Cancel'), apply=make('button','Compare');
+  actions.append(cancel,apply);
+  dialog.append(heading,intro,pinned,search,status,results,actions);
+  get('compare').append(dialog);
+  const names=new Map(index.map(item=>[item.value,item.text]));
+  let draft;
+  function showMatches() {
+    const options=matches(index,search.value).filter(item=>!draft.includes(item.value));
+    const full=draft.length===4;
+    status.textContent=full?'Four countries selected. Remove one to add another.':
+      options.length ? options.length+(options.length===1?' match. ':' matches. ')+'Use ↓ or tap a name.' :
+      'No other matches. Try a different name.';
+    results.replaceChildren();
+    if (full) return;
+    for (const item of options) {
+      const button=make('button',item.text);
+      button.append(make('small',item.value));
+      // One Tab stop for the results. Up and Down move through the matches.
+      if (results.childElementCount) button.tabIndex=-1;
+      button.onclick=()=>{
+        draft.push(item.value);
+        search.value='';
+        update();
+      };
+      results.append(button);
+    }
+    results.scrollTop=0;
+  }
+  function update() {
+    apply.disabled=draft.length<2;
+    apply.textContent='Compare ('+draft.length+')';
+    pinned.replaceChildren(...draft.map(code=>{
+      const remove=make('button',names.get(code)+' ×');
+      remove.setAttribute('aria-label','Remove '+names.get(code)+' from selection');
+      remove.onclick=()=>{draft=draft.filter(c=>c!==code);update();};
+      return remove;
+    }));
+    search.disabled=draft.length===4;
+    showMatches();
+    (search.disabled?apply:search).focus({preventScroll:true});
+  }
+  search.oninput=showMatches;
+  search.onkeydown=event=>{
+    if(event.isComposing)return;
+    if (event.key==='Enter') {
+      event.preventDefault();
+      if (search.value.trim()) results.firstElementChild?.click();
+    }
+    if (event.key==='ArrowDown') {
+      event.preventDefault();
+      results.firstElementChild?.focus();
+    }
+  };
+  results.onkeydown=event=>{
+    if (event.key==='ArrowUp'||event.key==='ArrowDown') {
+      event.preventDefault();
+      if(event.key==='ArrowUp') (event.target.previousElementSibling||search).focus();
+      else event.target.nextElementSibling?.focus();
+    }
+  };
+  cancel.onclick=()=>dialog.close();
+  apply.onclick=()=>{dialog.close();onApply(draft);};
+  return {open(codes) {
+    draft=[...codes];
+    search.value='';
+    dialog.showModal();
+    update();
+  },close:()=>dialog.close()};
+}
+
 export function compareCountries(load, presets) {
   const programs=values('program'), countries=values('country');
   const program=get('pair-program'), earlier=get('pair-from'), later=get('pair-to');
@@ -35,6 +124,30 @@ export function compareCountries(load, presets) {
   let codes, epoch=0;
   const available=()=>[...countries].filter(([code])=>!codes.includes(code));
   const title=code=>countries.get(code);
+
+  const edit=make('button','Choose countries');
+  const editor=countryEditor(countryIndex(get('country').options),selection=>{
+    codes=selection;
+    refresh(edit);
+  });
+  edit.id='pair-edit';
+  edit.setAttribute('aria-haspopup','dialog');
+  edit.onclick=()=>editor.open(codes);
+  const latest=make('button','Use latest edition');
+  latest.id='pair-latest';
+  latest.onclick=()=>{
+    later.selectedIndex=0;
+    later.focus({preventScroll:true});
+    later.dispatchEvent(new Event('change'));
+  };
+  get('pair-periods').append(latest);
+  const comparisonTop=make('div',null,'pair-top');
+  const gap=make('div',null,'pair-spread');
+  gap.setAttribute('role','status');
+  comparisonTop.append(edit,gap);
+  const hint=panel.querySelector('.pair-hint');
+  hint.textContent='All bars use the same scale. Select an estimate to see its saved record.';
+  hint.before(comparisonTop);
 
   function showRecord(code,cell,trigger) {
     const {source,date,label}=cell;
@@ -64,14 +177,23 @@ export function compareCountries(load, presets) {
     return button;
   }
 
-  function card({cells,change},i) {
+  function card({cells,change},i,bars) {
     const code=codes[i], last=cells.at(-1);
     const box=make('article'), row=make('div',null,'pair-country');
+    box.setAttribute('aria-label',title(code));
     const select=make('select');
     select.setAttribute('aria-label','Country '+(i+1));
     options(select,[...countries].filter(([c])=>c===code||!codes.includes(c)),code);
     select.onchange=()=>{codes[i]=select.value; refresh(i);};
-    row.append(select);
+    const marker=make('span',code,'pair-code');
+    marker.setAttribute('aria-hidden','true');
+    // Use the native selector on every screen. A wrapping label keeps long
+    // country names legible even when both comparisons share a phone screen.
+    const choice=make('span',null,'pair-choice');
+    const name=make('span',title(code));
+    name.setAttribute('aria-hidden','true');
+    choice.append(select,name);
+    row.append(marker,choice);
     if (codes.length>2) {
       const remove=make('button','×');
       remove.setAttribute('aria-label','Remove '+title(code));
@@ -79,19 +201,27 @@ export function compareCountries(load, presets) {
       row.append(remove);
     }
     const values=make('div',null,'pair-values');
-    for(const cell of [cells[0],last]) {
+    for(const [n,cell] of [cells[0],last].entries()) {
       const entry=make('div');
       entry.append(make('small',readable(cell.date)),amount(code,cell));
+      if (bars[n]!==null) {
+        const track=make('span',null,'pair-track'), bar=make('span');
+        track.setAttribute('aria-hidden','true');
+        bar.style.width=bars[n]+'%';
+        track.append(bar);
+        entry.append(track);
+      } else entry.className='pair-missing-value';
       values.append(entry);
     }
     const params=new URLSearchParams({program:program.value,country:code});
     // The single-country chart always compares against its latest edition.
     // Only offer a dated handoff when the endpoints really match.
-    const latest=last.date===later.options[0].value;
-    if (latest && change!=='No comparison') params.set('baseline',cells[0].date);
-    const history=link((latest?'Full history for ':'Latest estimate and history for ')+title(code),'?'+params);
+    const atLatest=last.date===later.options[0].value;
+    if (atLatest && change!=='No comparison') params.set('baseline',cells[0].date);
+    const history=link((atLatest?'Full history for ':'Latest estimate and history for ')+title(code),'?'+params);
     const changeText=make('h3',change);
-    if (change==='No comparison') changeText.className='pair-missing';
+    if (bars.includes(null)) changeText.className='pair-missing';
+    else if (bars[1]!==bars[0]) changeText.className=bars[1]>bars[0]?'pair-longer':'pair-shorter';
     box.append(row,changeText,values,history);
     return box;
   }
@@ -103,7 +233,15 @@ export function compareCountries(load, presets) {
     history.replaceState(history.state,'',url.hash);
     options(add,[['','+ Add a country'],...available()],'');
     add.hidden=codes.length>=4||available().length===0;
-    get('pair-rows').replaceChildren(...lines.map(card));
+    const {bars,spreads}=endpointScale(lines);
+    gap.hidden=!spreads;
+    if (spreads) {
+      const figure=make('strong',spreads[0]+' → '+spreads[1]);
+      figure.setAttribute('aria-label',spreads[0]+' on '+readable(earlier.value)+
+        ', '+spreads[1]+' on '+readable(later.value));
+      gap.replaceChildren(make('span','Gap between shortest and longest'),figure);
+    } else gap.replaceChildren();
+    get('pair-rows').replaceChildren(...lines.map((line,i)=>card(line,i,bars[i])));
     get('pair-gap').hidden=lines.every(row=>row.change!=='No comparison');
     get('pair-archive').replaceChildren();
     details.open=false;
@@ -139,6 +277,7 @@ export function compareCountries(load, presets) {
       const data=comparison(archive,program.value,series,earlier.value,later.value);
       render(data);
       loading.textContent='';
+      if (focus===edit) edit.focus({preventScroll:true});
       if (Number.isInteger(focus)) get('pair-rows').querySelectorAll('select')[focus]?.focus({preventScroll:true});
     } catch {
       if (key===epoch) failed();
@@ -190,9 +329,11 @@ export function compareCountries(load, presets) {
       shortcut.setAttribute('aria-pressed', String(date===earlier.value));
       shortcut.onclick=()=>{earlier.value=date;earlier.dispatchEvent(new Event('change'));};
     }
+    latest.hidden=later.selectedIndex===0;
     get('pair-periods').hidden=false;
   }
   function route() {
+    editor.close();
     const [view,query]=location.hash.split('?');
     const active=view==='#compare';
     ++epoch;

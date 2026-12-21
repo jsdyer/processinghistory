@@ -60,3 +60,31 @@ class CountryGuides(unittest.TestCase):
             self.assertEqual(urls, ['https://coolcode.ca/processinghistory/records/',
                                     'https://coolcode.ca/processinghistory/records/aa/'])
             self.assertIn('Example &amp; District', (stage / 'records/index.html').read_text())
+
+    def test_profile_summaries_distinguish_editions_from_checks_and_respect_withdrawals(self):
+        with tempfile.TemporaryDirectory() as directory_name:
+            stage = Path(directory_name)
+            histories = {
+                'visitor-outside-canada': [row('2026-11-04', '3 weeks'), row('2026-12-02', '30 days')],
+                'supervisa': [row('2026-11-04', '30 days'), row('2026-12-02', '30 days')],
+                'study': [row('2026-11-04', '4 weeks'), row('2026-12-02', '2 weeks')],
+                'work': [row('2026-11-04', '5 days'), row('2026-12-02', '8 days'), row('2026-12-02', None)],
+            }
+            checked = '2026-12-06T12:00:00Z'
+            profile = build_country(stage, TOOL, 'XY', 'Place & Region', histories, checked)
+            directory(stage, TOOL, [profile], checked)
+            guide = (stage / 'records/xy/index.html').read_text()
+            self.assertIn('IRCC edition · Dec 2, 2026', guide)
+            self.assertIn('Checked Dec 6, 2026 UTC', guide)
+            self.assertIn('9 days longer since Nov 4, 2026', guide)
+            self.assertIn('Unchanged since Nov 4, 2026', guide)
+            self.assertIn('2 weeks shorter since Nov 4, 2026', guide)
+            self.assertIn('Unavailable', guide)
+            self.assertNotIn('3 days longer', guide)
+            self.assertIn('href="../../series/work/XY.csv"', guide)
+            self.assertIn('href="../../guides.css?', guide)
+            self.assertNotIn('directory.mjs', guide)
+            index = (stage / 'records/index.html').read_text()
+            self.assertIn('src="../directory.mjs?', index)
+            self.assertIn('id="guide-finder" hidden', index)
+            self.assertIn('data-code="XY"><a href="xy/">Place &amp; Region</a>', index)

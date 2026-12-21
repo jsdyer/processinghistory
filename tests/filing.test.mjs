@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {atFiling,estimateTrail,exampleDate,trailCSV} from '../web/filing-model.mjs';
+import {atFiling,estimateTrail,exampleDate,trailCSV,canFoldCopy,pairScale} from '../web/filing-model.mjs';
 import {days} from '../web/model.mjs';
 
 const today='2026-12-17';
@@ -101,4 +101,25 @@ test('An example date stays between nearby available copies',()=>{
   assert.equal(exampleDate([a,{...c,date:'2027-01-01'}],today),'');
   assert.equal(exampleDate([a,b,{...c,day:null}],today),'');
   assert.equal(exampleDate([],today),'');
+});
+
+test('A compact trail keeps endpoints, gaps, changes and unavailable dates',()=>{
+  const steady=entry('2026-11-24','2026-11-23','31 days');
+  const repeat=entry('2026-11-25',steady.issued,steady.label);
+  const gap=entry('2027-01-25','2027-01-24','5 weeks');
+  const missing=entry('2027-01-26','2027-01-25','No value');
+  const last=entry('2027-01-28','2027-01-27','5 weeks');
+  const {entries}=estimateTrail([a,steady,repeat,b,gap,missing,{...last,date:'2027-01-27'},last],a);
+  assert.deepEqual(entries.filter((_,i)=>!canFoldCopy(entries,i)).map(r=>r.kind),
+    ['start','changed','gap','missing','resumed','repeat']);
+  assert.equal(entries.length,8);
+  assert.equal(entries[3].difference,'4 days longer');
+});
+
+test('Bar lengths compare durations in common units and exclude unavailable pairs',()=>{
+  assert.deepEqual(pairScale(compare(a.date,[a,b])),[100*31/35,100]);
+  assert.deepEqual(pairScale(compare(a.date,[a,entry(b.date,a.issued,'31 days')])),[100,100]);
+  assert.equal(pairScale(compare(b.date,[a,b])),null);
+  assert.equal(pairScale(compare(a.date,[a,{...b,issued:'Unavailable'}])),null);
+  assert.equal(pairScale(compare('')),null);
 });

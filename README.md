@@ -6,6 +6,12 @@
 Choose an application and the country you’re applying from. Read the latest saved IRCC estimate and see how it changed from the date shown. Your own wait may differ. If the latest copy has no duration, look for Historical estimate only. Select Show saved row to see the earlier figure and its source. Choose When I applied to check the last copy saved by a private application date. Check the age of that copy, follow each change to the latest figure and download the saved records as a CSV. Exclude copies from the same day if you applied earlier. Explore 90 days, one year or the full history. Tap a dot or use the slider to check the original source. Pick another edition below the chart to change the comparison. Open Compare countries to check two to four countries on the same dates. The table, CSV and RSS feed follow your selection. Service Promise shows the national target for the application. For study permits, explore Canadian tuition or compare national volumes for the same months in two years. Choose a shared month to open both years in Data Drawer. The volume comparison link also saves that month.
 <!-- /coolcode:guide -->
 
+## Explore a country
+
+Type a country name or code, then select an application. **Also from** shows the other applications from the same saved copy. Choose one to switch without losing the country. The [country directory](https://coolcode.ca/processinghistory/records/) is searchable and links to profiles with multiple estimates. The main search also covers countries with limited or historical records.
+
+Select a dot, move the slider with the arrow keys, or use **Earlier** and **Later** to inspect saved copies. **Compare with latest** is available for the final numeric copy of an eligible earlier edition. **Copy link** and **Print summary** use the public selection and comparison. The saved observations table can show one UTC capture year or only the last copy of each dated edition. Corrections take precedence across years, including withdrawals. The full CSV is unaffected by these filters.
+
 ## What did IRCC show when I applied?
 
 Select [visitor visas from India](https://coolcode.ca/processinghistory/?program=visitor-outside-canada&country=IN#filing) and try November 20, 2026 in **When I applied**. You can also select **Try** to use a recent example date without providing your own. The November 19 UTC capture shows an IRCC edition dated November 18, with an estimate of 31 days. The next three saved values were 33, 34 and 36 days. The bars follow consecutive saved copies through the latest available estimate. Their lengths use days, with seven days per week. Select **See the starting record** to inspect the original row without changing the public edition link.
@@ -57,6 +63,8 @@ The [country directory](https://coolcode.ca/processinghistory/records/) is rebui
 Shared query links hide the landing example until the selected timeline and download links are ready to display. If the module cannot start, the visitor can still open the static country directory. With JavaScript disabled, each landing page explicitly labels its fixed example and links to that directory.
 
 ## Expand or customize
+
+The search fields share country aliases in `web/country-picker.mjs`. Application shortcuts come from the existing program options and the selected country series. The interface uses self-hosted DM Sans and Plus Jakarta Sans with their OFL licences in `web/fonts/`.
 
 The daily country captures automatically feed the application-date lookup in `web/filing-model.mjs`. Change the `longGap` cutoff there and the corresponding tests and explanations together. Archive checks require strictly increasing UTC timestamps and nondecreasing edition dates within each program. An undated copy cannot erase the last dated edition for these checks.
 

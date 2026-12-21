@@ -81,6 +81,20 @@ export function estimateTrail(rows,then) {
   };
 }
 
+// Shortening the list must not change the comparison or imply a continuous
+// history. Always keep both endpoints, gap markers and missing observations.
+export function canFoldCopy(entries,index) {
+  return index>0 && index<entries.length-1 && ['steady','repeat'].includes(entries[index].kind);
+}
+
+// The direct comparison is on one scale, even for days and weeks together.
+// A missing or undated endpoint never appears as a zero-length bar.
+export function pairScale({state,then,latest}) {
+  if (!['revision','compared'].includes(state)) return null;
+  const max=Math.max(1,then.day,latest.day);
+  return [then.day,latest.day].map(duration=>100*duration/max);
+}
+
 // No hidden application-date field, age, client timestamp or calculated due
 // date. Export only fields also available in the public country history.
 export function trailCSV(entries,program,country) {

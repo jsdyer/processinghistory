@@ -41,13 +41,13 @@ def four_weeks_before(latest, timeline):
                  if earliest <= date.fromisoformat(row['issued']) <= target), None)
 
 
-def difference(current_label, previous_label):
+def difference(current_label, previous_label, *, compact=False):
     current, previous = days(current_label), days(previous_label)
     if current is None or previous is None:
         return None
     delta = current - previous
     if delta == 0:
-        return 'The two editions give the same duration.'
+        return 'Unchanged' if compact else 'The two editions give the same duration.'
     # Preserve IRCC's original units in the table and compare week-only series in weeks.
     unit = 'day'
     if 'week' in current_label.lower() and 'week' in previous_label.lower():
@@ -55,7 +55,13 @@ def difference(current_label, previous_label):
         unit = 'week'
     if abs(delta) != 1:
         unit += 's'
-    return f'The latest estimate is {abs(delta)} {unit} {"longer" if delta > 0 else "shorter"}.'
+    amount = f'{abs(delta)} {unit} {"longer" if delta > 0 else "shorter"}'
+    return amount if compact else f'The latest estimate is {amount}.'
+
+
+def date_label(iso):
+    when = date.fromisoformat(iso)
+    return f'{when:%b} {when.day}, {when.year}'
 
 
 def page(stage, tool, path, title, description, body, discoverable=True):
@@ -67,15 +73,39 @@ def page(stage, tool, path, title, description, body, discoverable=True):
     metrics = '<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>' if official_project else ''
     report = link('https://coolcode.ca/report/?tool=' + tool['id'], 'Report an issue') if official_project else ''
     robots = '' if discoverable else '<meta name="robots" content="noindex,follow">'
+    guide_assets = ''
+    guide_marker = ''
+    if path.startswith('records/'):
+        guide_assets = f'<link rel="stylesheet" href="{base}guides.css?v=1">'
+        guide_marker = ' data-no-coolcode-discovery'
+        if path == 'records/':
+            guide_assets += f'<script type="module" src="{base}directory.mjs?v=1"></script>'
     doc = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · CoolCode</title><meta name="description" content="{escape(description, quote=True)}">
-{robots}<link rel="stylesheet" href="{base}style.css">{metrics}
+{robots}<link rel="stylesheet" href="{base}style.css">{guide_assets}{metrics}
 </head><body data-tool-id="{escape(tool['id'],quote=True)}"><a class="skip" href="#main">Skip to results</a>
 <header>{link(base, 'IRCC Processing Time History')}{link('https://coolcode.ca/', 'CoolCode.ca')}</header>
-<main id="main">{body}</main><footer>{link(base+'reading-the-estimates/', 'How to read an IRCC estimate') if path!='reading-the-estimates/' else ''}{link(CHECKER, 'IRCC’s current processing times')}
+<main id="main"{guide_marker}>{body}</main><footer>{link(base+'reading-the-estimates/', 'How to read an IRCC estimate') if path!='reading-the-estimates/' else ''}{link(CHECKER, 'IRCC’s current processing times')}
 {link(base, 'Compare individual application histories')}{report}</footer></body></html>'''
     (dest / 'index.html').write_text(add_search_metadata(doc, view, category='ReferenceApplication'), encoding='utf-8')
+
+
+def summary_item(program, latest, timeline):
+    """Show changes only for published durations on both sides of the date window."""
+    previous = four_weeks_before(latest, timeline)
+    label = latest['label']
+    duration = days(label)
+    delta = difference(label, previous['label'], compact=True) if previous else None
+    detail = 'No comparable edition' if duration is not None else 'See saved history'
+    change = ''
+    if delta:
+        then = days(previous['label'])
+        change = 'longer' if duration > then else 'shorter' if duration < then else 'same'
+        detail = f'{delta} since {date_label(previous["issued"])}'
+    estimate = label if duration is not None else 'Unavailable'
+    return (f'<li><a href="#{escape(program)}" data-change="{change}"><span>{escape(SHORT[program])}</span>'
+            f'<strong>{escape(estimate)}</strong><small>{escape(detail)}</small></a></li>')
 
 
 def program_card(program, code, rows, timeline):
@@ -84,8 +114,8 @@ def program_card(program, code, rows, timeline):
     label = current or ('No row in this capture' if current is None else 'No estimate supplied')
     previous = four_weeks_before(latest, timeline)
     body = [f'<section class="surface" id="{program}"><h2>{escape(PROGRAMS[program])}</h2>',
-            f'<strong class="profile-estimate">{escape(label)}</strong>',
-            f'<p>IRCC edition {escape(latest["issued"] or "unavailable")} · observed {escape(latest["observed"][:10])} UTC.</p>']
+            f'<strong class="profile-estimate" data-numeric="{str(days(current) is not None).lower()}">{escape(label)}</strong>',
+            f'<p class="record-dates">IRCC edition {escape(latest["issued"] or "unavailable")} · saved {escape(latest["observed"][:10])} UTC</p>']
     if previous:
         was = previous['label'] or 'No published estimate'
         summary = difference(current, was)
@@ -135,18 +165,23 @@ def build_country(stage, tool, code, name, histories, checked):
     excerpt = '. '.join(f'{k} {v}' for k, v in reported[:2])
     description = (f'IRCC processing estimates for {name} observed {observed}. {excerpt}. Compare dated editions and source records.'
                    if reported else f'Historical IRCC visa and permit estimates for applications from {name}, with dated editions and source records.')
-    title_html = escape(title)
-    summary = ''.join(f'<li>{link("#" + program, SHORT[program])}<strong>{escape(row["label"] or "No published estimate")}</strong></li>'
-                      for program, row in current.items())
-    body = (f'<p>{link("../", "Browse by country or territory")}</p><h1>{title_html}</h1>'
-            '<p class="lead">Choose the application you plan to submit. Each figure is IRCC’s published estimate '
-            f'for someone applying from {escape(name)}.</p><ul class="profile-summary">{summary}</ul>'
-            f'<p>Latest retained observation <strong>{observed} UTC</strong>. Source last checked {escape(checked[:10])} UTC. '
-            'An individual application can take longer. Check the '
+    edition_dates = {row['issued'] for row in current.values()}
+    edition = next(iter(edition_dates)) if len(edition_dates) == 1 else None
+    stamp = f'<strong>IRCC edition · {date_label(edition)}</strong>' if edition else '<strong>See edition dates below</strong>'
+    summary = ''.join(summary_item(k, current[k], timelines[k]) for k in PROGRAMS)
+    body = (f'<div class="guide-banner"><p>{link("../", "Browse by country or territory")}</p>'
+            f'<h1>Visa and permit processing times from {escape(name)}</h1></div>'
+            f'<p class="guide-date">{stamp}<span>Saved {date_label(observed)} UTC</span>'
+            f'<span>Checked {date_label(checked[:10])} UTC</span></p>'
+            f'<ul class="profile-summary">{summary}</ul>'
+            '<p class="guide-note">These are IRCC estimates for applications from ' + escape(name) + '. '
+            'Individual waits can differ. Check the '
             f'{link(CHECKER, "official IRCC tool for current estimates and special measures")} before making plans.</p>'
-            '<p>The comparisons use the nearest saved edition on or before four weeks earlier, within a two-week window. '
-            'Each comparison shows both dates. A change between editions describes what IRCC published for that group.</p>'
-            + ''.join(program_card(k, code, histories[k], timelines[k]) for k in PROGRAMS))
+            '<h2>How the estimates changed</h2>'
+            '<p class="guide-explanation">Each comparison uses the closest edition saved on or before four weeks earlier, '
+            'going back up to six weeks. Select an application to see its full history.</p>'
+            '<div class="guide-programs">'
+            + ''.join(program_card(k, code, histories[k], timelines[k]) for k in PROGRAMS) + '</div>')
     page(stage, tool, path, title, description, body, discoverable=active >= 2)
     return {'code': code, 'name': name, 'path': path, 'active': active}
 
@@ -161,19 +196,32 @@ def directory(stage, tool, profiles, checked, extra_paths=()):
     jumps = ' '.join(link('#group-' + str(i), letter) for i, letter in enumerate(groups))
     sections = []
     for i, (letter, group) in enumerate(groups.items()):
-        entries = ''.join('<li>' + link(p['code'].lower() + '/', p['name']) + '</li>' for p in group)
+        entries = ''.join(f'<li data-code="{escape(p["code"], quote=True)}">' +
+                          link(p['code'].lower() + '/', p['name']) + '</li>' for p in group)
         sections.append(f'<section id="group-{i}"><h2>{escape(letter)}</h2><ul class="country-list">{entries}</ul></section>')
     title = 'Canada visa and permit processing times by country of application'
     description = ('Compare current published IRCC estimates with recent editions for visitor visas, super visas, '
                    'study permits and work permits. Select the country you are applying from.')
-    body = (f'<h1>{title}</h1><p class="lead">{escape(description)}</p>'
-            f'<p>{len(listed)} countries and territories have at least two application types with a published duration '
+    body = ('<div class="guide-banner"><p>Canada · Visas and permits</p>'
+            '<h1>Processing times by country of application</h1></div>'
+            '<p class="lead">Choose where you’re applying from to compare IRCC estimates for visitor visas, super visas, '
+            'study permits and work permits.</p>'
+            '<section id="guide-finder" hidden aria-label="Filter the country directory">'
+            '<label for="directory-search">Find a country or territory</label>'
+            '<div><input id="directory-search" type="search" placeholder="Name or code, e.g. IN" '
+            'autocomplete="off" spellcheck="false" aria-controls="directory-results directory-groups">'
+            '<button type="button" id="directory-reset" disabled>Clear</button></div>'
+            '<p id="directory-status" role="status"></p></section>'
+            '<div id="directory-groups">'
+            f'<nav aria-label="Jump to a letter">{jumps}</nav>'
+            + ''.join(sections) + '</div>'
+            '<ul id="directory-results" class="country-list" hidden></ul>'
+            f'<p class="guide-note">{len(listed)} countries and territories have at least two application types with a published duration '
             f'in the latest capture. Source checked {escape(checked[:10])} UTC. For other locations or a single series, '
             f'{link("../", "search the full IRCC history archive")}.</p>'
             '<p>For Express Entry invitations to apply for permanent residence, '
             + link('https://coolcode.ca/drawledger/rounds/', 'look up invitation totals and cut-off scores by draw')
-            + f'. These rounds are Canada-wide.</p><nav aria-label="Jump to a letter">{jumps}</nav>'
-            + ''.join(sections))
+            + '. These rounds are Canada-wide.</p>')
     page(stage, tool, 'records/', title, description, body)
     if tool['source'].rstrip('/') != 'https://github.com/jsdyer/' + tool['id'] or tool['id'] == 'coolcode-tool-template':
         return

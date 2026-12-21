@@ -10,6 +10,8 @@ import tempfile
 import threading
 from playwright.sync_api import sync_playwright
 from selection_browser import verify, verify_opening, choose_country
+from compare_extra import check_compare_extra
+from archive_browser import check_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -442,6 +444,8 @@ def main():
                 check_historical(page, f'http://127.0.0.1:{server.server_port}/example-tool/')
                 check_filing(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_comparison(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
+                check_compare_extra(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
+                check_archive(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed for root, preset and mobile layout")

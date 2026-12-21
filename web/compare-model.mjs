@@ -67,3 +67,21 @@ export function selectedCodes(request, options, defaults) {
   }
   return [...new Set([...defaults, ...options.keys()])].filter(c=>options.has(c)).slice(0,2);
 }
+
+// A single zero-based axis for every endpoint, even when IRCC switches units.
+// Only compare spreads for the same full selection of countries on both dates.
+export function endpointScale(lines) {
+  const pairs=lines.map(({cells})=>[cells[0].label,cells.at(-1).label]);
+  const values=pairs.map(pair=>pair.map(days));
+  const maximum=Math.max(0,...values.flat().filter(Number.isFinite));
+  const bars=values.map(pair=>pair.map(value=>
+    value===null ? null : maximum===0 ? 0 : 100*value/maximum));
+  const complete=values.length>=2 && values.flat().every(Number.isFinite);
+  const weeks=pairs.flat().every(label=>/weeks?$/i.test(label));
+  const spreads=complete ? [0,1].map(column=>{
+    const durations=values.map(row=>row[column]);
+    const gap=(Math.max(...durations)-Math.min(...durations))/(weeks?7:1);
+    return gap+' '+(weeks?'week':'day')+(gap===1?'':'s');
+  }) : null;
+  return {bars,spreads};
+}
