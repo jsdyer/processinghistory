@@ -76,7 +76,7 @@ def page(stage, tool, path, title, description, body, discoverable=True):
     guide_assets = ''
     guide_marker = ''
     if path.startswith('records/'):
-        guide_assets = f'<link rel="stylesheet" href="{base}guides.css?v=1">'
+        guide_assets = f'<link rel="stylesheet" href="{base}guides.css?v=2">'
         guide_marker = ' data-no-coolcode-discovery'
         if path == 'records/':
             guide_assets += f'<script type="module" src="{base}directory.mjs?v=1"></script>'
@@ -108,6 +108,26 @@ def summary_item(program, latest, timeline):
             f'<strong>{escape(estimate)}</strong><small>{escape(detail)}</small></a></li>')
 
 
+def recent_chart(program, code, timeline):
+    """Show each of the last four editions, including missing or withdrawn cells."""
+    sample = timeline[-4:]
+    numeric = [r for r in sample if days(r['label']) is not None]
+    if len(numeric) < 2:
+        return ''
+    maximum = max(1, *(days(r['label']) for r in numeric))
+    query = urlencode(dict(program=program, country=code, start=numeric[0]['issued'], end=numeric[-1]['issued']))
+    bars = []
+    for row in sample:
+        value = days(row['label'])
+        width = 100 * value / maximum if value is not None else 0
+        caption = escape(row['label']) if value is not None else 'Unavailable'
+        bars.append(f'<li><time datetime="{row["issued"]}">{date_label(row["issued"])}</time>'
+                    f'<span aria-hidden="true"><i style="width:{width:.3f}%"></i></span><b>{caption}</b></li>')
+    return ('<figure class="profile-bars"><figcaption>Recent IRCC estimates</figcaption><ol>' +
+            ''.join(bars) + '</ol><small>Each chart starts at zero. Seven days count as one week.</small>'
+            f'<a href="../../?{escape(query)}#between">Compare these dates →</a></figure>')
+
+
 def program_card(program, code, rows, timeline):
     latest = rows[-1]
     current = latest['label']
@@ -123,7 +143,8 @@ def program_card(program, code, rows, timeline):
                     + (escape(summary) if summary else 'A numerical change requires a duration in both editions.') + '</p>')
     elif days(current) is not None:
         body.append('<p>The archive has no dated edition four to six weeks earlier for this comparison.</p>')
-    sample = {r['issued']: r for r in timeline[-3:]}
+    body.append(recent_chart(program, code, timeline))
+    sample = {r['issued']: r for r in timeline[-4:]}
     if days(current) is None:
         numbered = next((r for r in reversed(timeline) if days(r['label']) is not None), None)
         if numbered:

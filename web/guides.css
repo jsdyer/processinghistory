@@ -119,3 +119,19 @@ h1,h2,h3 {font-family:Jakarta,"DM Sans",sans-serif;font-weight:800;text-wrap:bal
   .guide-banner::after,#guide-finder,.guide-programs nav {display:none}
   .profile-summary a,.guide-programs section {break-inside:avoid}
 }
+
+.profile-bars {margin:1rem 0 0;background:#edf7fb;padding:.8rem;border-radius:.75rem}
+.profile-bars figcaption {font-weight:700}
+.profile-bars ol {margin:.42rem 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.profile-bars li {display:grid;align-items:center;grid-template-columns:6.7em minmax(0,1fr) 5.8em;gap:.5rem;min-height:2rem;font-size:.91rem}
+.profile-bars span {background:#d5e6ec;border-radius:0 .25rem .25rem 0}
+.profile-bars i {display:block;height:.88rem;background:var(--teal);border-radius:inherit}
+.profile-bars b {text-align:right}
+.profile-bars small {color:var(--muted);display:block}
+.profile-bars a {display:inline-block;padding:.66rem 0 .25rem}
+@media(max-width:390px){
+  .profile-bars {padding:.66rem}
+  .profile-bars li {gap:.25rem;font-size:.8rem}
+  .profile-bars a {font-size:.91rem}
+}
+@media(forced-colors:active){.profile-bars i{forced-color-adjust:none;background:CanvasText}}

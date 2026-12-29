@@ -17,6 +17,16 @@ def row(issued, label):
 
 
 class CountryGuides(unittest.TestCase):
+    def test_small_chart_compares_latest_saved_editions_and_keeps_gaps(self):
+        rows = [row('2026-10-21', '1 week'), row('2026-10-28', '4 weeks'),
+                row('2026-10-28', None), row('2026-11-04', '14 days')]
+        result = program_card('study', 'AA', rows, editions(rows))
+        self.assertIn('width:50.000%', result)
+        self.assertIn('width:100.000%', result)
+        self.assertIn('Unavailable', result)
+        self.assertIn('start=2026-10-21&amp;end=2026-11-04#between', result)
+        self.assertNotIn('profile-bars', program_card('study', 'AA', rows[:1], editions(rows[:1])))
+
     def test_nearest_earlier_edition_is_dated_and_bounded(self):
         rows = [row('2026-09-10', '5 weeks'), row('2026-10-22', '2 weeks'),
                 row('2026-10-22', '3 weeks'), row('2026-11-01', '4 weeks'), row('2026-11-25', '30 days')]

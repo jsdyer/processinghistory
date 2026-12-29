@@ -8,7 +8,7 @@ import os
 import shutil
 import tempfile
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from selection_browser import verify, verify_opening, choose_country
 from compare_extra import check_compare_extra
 from archive_browser import check_archive
@@ -205,6 +205,42 @@ def check_comparison(page, base):
     page.click('#pair-retry')
     page.wait_for_selector('#pair-rows article')
     assert page.locator('#pair-rows h3').first.inner_text()=='5 days longer'
+
+
+def check_between(page, base):
+    page.set_viewport_size({'width':320,'height':844})
+    page.goto(base)
+    bars=page.locator('#between-bars b')
+    expect(bars).to_have_text(['99 days','117 days','99 days'])
+    assert page.locator('#between-bars').bounding_box()['y']<620
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('#between-next').press("Enter")
+    expect(bars).to_have_text(['64 days','109 days','64 days'])
+    assert page.input_value('#country')=='PH'
+    assert page.input_value('#program')=='supervisa'
+    expected=base+'?program=supervisa&country=PH&start=2026-09-09&end=2026-12-02#between'
+    assert page.url==expected
+    page.locator('#between-bars button').nth(1).click()
+    row=page.locator('#records tr:focus')
+    assert row.locator('td').nth(1).inner_text()=='2026-11-04'
+    assert 'web.archive.org' in row.locator('a').get_attribute('href')
+    page.locator('#between summary').click()
+    page.select_option('#between-start','2026-11-04')
+    page.select_option('#between-end','2026-12-09')
+    shared=page.get_attribute('#between-share','href')
+    assert shared.endswith('&start=2026-11-04&end=2026-12-09#between')
+    page.goto(shared)
+    page.reload()
+    expect(bars.first).to_have_text('109 days')
+    expect(bars.last).to_have_text('54 days')
+    page.goto(base+'?program=work&country=US&start=2038-12-01&end=2038-12-09#between')
+    page.wait_for_selector('#between-warning')
+    page.goto(base+'records/ph/#supervisa')
+    page.locator('#supervisa .profile-bars a').click()
+    page.wait_for_selector('#between')
+    assert page.input_value('#country')=='PH'
+    assert page.input_value('#program')=='supervisa'
+    assert page.is_hidden('#between-warning')
 
 
 def main():
@@ -446,6 +482,7 @@ def main():
                 check_comparison(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_compare_extra(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_archive(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
+                check_between(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed for root, preset and mobile layout")

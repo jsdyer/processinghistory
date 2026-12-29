@@ -16,7 +16,12 @@
     "processing history",
     "application date",
     "study permits",
-    "processing volumes"
+    "processing volumes",
+    "super visas",
+    "visitor visas",
+    "Philippines",
+    "India",
+    "IRCC estimate history"
   ],
   "icon": "calendar-days",
   "url": "/processinghistory/",

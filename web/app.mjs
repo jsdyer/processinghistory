@@ -1,3 +1,4 @@
+import {showBetween} from './between.mjs';
 import {startSelection, showAlternatives, enableFilters, resetFilters, filterRecords, showActions} from './archive.mjs';
 import {chartTicks} from './archive-model.mjs';
 import {filingPanel} from './filing.mjs?v=3';
@@ -111,11 +112,11 @@ function markComparison(row,latest) {
 }
 function plot(rows,allRecords) {
   const numeric=rows.filter(r=>r.day!==null);
-  $('plot').replaceChildren();
+  $('curve').replaceChildren();
   $('timeline').hidden=!numeric.length;
   if(!numeric.length)return;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
-  const width=Math.max(240,$('plot').clientWidth),height=width<450?160:192,margin=15;
+  const width=Math.max(240,$('curve').clientWidth),height=width<450?160:192,margin=15;
   const ticks=chartTicks(numeric.map(r=>r.day));
   const left=14+String(ticks.at(-1)).length*8;
   const dates=rows.map(r=>Date.parse(r.date)),first=dates[0],span=dates.at(-1)-first||1;
@@ -226,7 +227,7 @@ function plot(rows,allRecords) {
   const eligible=new Set(editionStats(allRecords).prior);
   readout.append(value,when,stepper,source,use);
   frame.append(svg,tip);
-  $('plot').append(frame,slider,readout,announcement);
+  $('curve').append(frame,slider,readout,announcement);
   let pinned=rows.findIndex(r=>r.date===inspectedDate);
   if(pinned<0)pinned=rows.length-1;
   function pin(i,floating=false){
@@ -279,7 +280,7 @@ function plot(rows,allRecords) {
     note.className='reference-label';
     note.textContent=markedHere ? 'Orange dot · '+selected.label+' in the '+selected.issued+' edition.' :
       'Comparison from '+selected.issued+' is outside this chart range.';
-    $('plot').insertBefore(note,frame);
+    $('curve').insertBefore(note,frame);
   }
 }
 // GC Service Inventory IDs refer to applications submitted outside Canada.
@@ -366,6 +367,7 @@ async function change(pushAddress = false) {
   const rootLanding = !pushAddress && location.pathname === base.pathname &&
     !['program','country'].some(key => new URLSearchParams(location.search).has(key));
   const view = describeSelection(program, country, rootLanding);
+  $('between').hidden=true;
   startSelection();
   renderHeading(view);
   showCountryProfile(country);
@@ -393,7 +395,7 @@ async function change(pushAddress = false) {
     $('estimate').textContent = 'Loading…';
     $('issued').textContent = '';
     $('records').replaceChildren();
-    $('plot').replaceChildren();
+    $('curve').replaceChildren();
     $('timeline').hidden=true;
   }
   // The heading, controls and links now describe this selection. Any stale rows are gone.
@@ -437,6 +439,12 @@ async function change(pushAddress = false) {
       drawTable();drawChart();
     } else $('before').href='#insights';
     showActions();
+    showBetween(rows,program,country,revealRecord,url=>{
+      history.pushState(null,'',url);
+      selectionFromAddress();
+      syncCountry();
+      change().then(()=>$('between-next').focus({preventScroll:true}));
+    });
     $('status').textContent = '';
   } catch {
     if (ticket !== seq) return;
@@ -475,7 +483,7 @@ $('show-record').onclick = event=>{
 let plotWidth=0;
 new ResizeObserver(([entry])=>{
   if(entry.contentRect.width!==plotWidth){plotWidth=entry.contentRect.width;drawChart();}
-}).observe($('plot'));
+}).observe($('curve'));
 selectionFromAddress();
 syncCountry();
 const extendComparison=compareCountries(historyData,presets);

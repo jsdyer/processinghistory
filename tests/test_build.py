@@ -24,11 +24,19 @@ class BuildTests(unittest.TestCase):
         tool.update(changes)
         (self.root / "tool.json").write_text(json.dumps(tool))
 
+    def test_reject_unsaved_comparison_dates(self):
+        (self.root / "web/between.json").write_text('[["study","CN","2038-09-01","2038-12-09"]]')
+        with self.assertRaisesRegex(ValueError, "saved IRCC edition dates"):
+            build(self.root)
+
     def test_build_is_scoped_to_web_and_escapes_metadata(self):
+        windows=self.root / "web/between.json"
+        windows.write_text(json.dumps([*json.loads(windows.read_text()), ["study","CN","2026-10-01","2026-12-09"]]))
         (self.root / "private.txt").write_text("must not publish")
         self.edit(title='<img src=x onerror="bad()">')
         build(self.root)
         page = (self.root / "dist/index.html").read_text()
+        self.assertIn('&quot;study&quot;,&quot;CN&quot;,&quot;2026-10-01&quot;,&quot;2026-12-09&quot;', page)
         self.assertIn('&lt;img', page)
         self.assertNotIn('<img', page)
         self.assertNotIn('{{', page)

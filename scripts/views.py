@@ -63,6 +63,21 @@ def render_views(stage,template,tool):
     used=sorted(set.union(*(set(s['countries']) for s in snapshots)))
     for s in snapshots:
         s['positions']={c:i for i,c in enumerate(s['countries'])}
+    windows=read_json(stage/'between.json',[])
+    if not isinstance(windows,list) or not windows:
+        raise ValueError('Add at least one example to between.json')
+    pairs=set()
+    for window in windows:
+        if not isinstance(window,list) or len(window)!=4 or not all(isinstance(x,str) for x in window):
+            raise ValueError('Each comparison needs a program, country, start and end date')
+        program,code,start,end=window
+        if program not in PROGRAMS or code not in used or (program,code) in pairs:
+            raise ValueError('Choose a distinct archived program and country pair for each comparison')
+        pairs.add((program,code))
+        dates={row['issued'][program] for row in provenance}
+        if not start<end or start not in dates or end not in dates:
+            raise ValueError('Choose two ordered, saved IRCC edition dates for each comparison')
+    template=template.replace('BETWEEN_EXAMPLES',escape(json.dumps(windows,separators=(',',':')),quote=True))
     profiles = []
     for code in used:
         country_rows = {}
